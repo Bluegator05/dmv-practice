@@ -282,12 +282,26 @@
 
 @media (max-width: 640px) {
   .flip-scene {
-    height: 410px;
+    height: 390px;
   }
   .blitz-options {
     grid-template-columns: 1fr;
   }
   .deck-controls {
-    justify-content: center;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .mastery-actions {
+    grid-column: 1 / -1;
+    order: -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+  .mastery-actions .btn,
+  .deck-controls > .btn {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
   }
 }

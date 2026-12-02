@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -53,6 +53,8 @@ const Flashcards: React.FC = () => {
   const [deckOrder, setDeckOrder] = useState<Sign[]>(signs);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const didSwipe = useRef(false);
 
   // Blitz Quiz state
   const [blitzQuestions, setBlitzQuestions] = useState<BlitzQuestion[]>([]);
@@ -228,7 +230,27 @@ const Flashcards: React.FC = () => {
 
                 <div
                   className="flip-scene"
-                  onClick={() => setIsFlipped((f) => !f)}
+                  onClick={() => {
+                    if (didSwipe.current) {
+                      didSwipe.current = false;
+                      return;
+                    }
+                    setIsFlipped((f) => !f);
+                  }}
+                  onTouchStart={(e) => {
+                    touchStartX.current = e.touches[0].clientX;
+                    didSwipe.current = false;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (touchStartX.current === null) return;
+                    const dx = e.changedTouches[0].clientX - touchStartX.current;
+                    touchStartX.current = null;
+                    if (Math.abs(dx) > 48) {
+                      didSwipe.current = true;
+                      if (dx < 0) handleNextCard();
+                      else handlePrevCard();
+                    }
+                  }}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
@@ -245,7 +267,7 @@ const Flashcards: React.FC = () => {
                         <img src={currentSign.imageUrl} alt={currentSign.name} className="sign-svg" />
                       </div>
                       <div className="flip-prompt">
-                        <RotateCcw size={15} /> Tap card to reveal meaning &amp; Texas DPS tip
+                        <RotateCcw size={15} /> Tap to flip · Swipe left/right
                       </div>
                     </div>
 
