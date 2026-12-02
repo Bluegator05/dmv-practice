@@ -5,7 +5,7 @@ import './Login.css';
 
 const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [authMode, setAuthMode] = useState<'signin' | 'signup' | 'reset'>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -18,12 +18,19 @@ const Login: React.FC = () => {
     setNotice(null);
 
     try {
-      if (isSignUp) {
+      if (authMode === 'reset') {
+        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin,
+        });
+        if (resetErr) throw resetErr;
+        setNotice('Password reset link sent! Check your email inbox.');
+        setAuthMode('signin');
+      } else if (authMode === 'signup') {
         const { data, error: signUpErr } = await supabase.auth.signUp({ email, password });
         if (signUpErr) throw signUpErr;
         if (!data.session) {
-          setNotice('Account created! Check your email if confirmation is enabled, or sign in now.');
-          setIsSignUp(false);
+          setNotice('Account created! Check your email to confirm (if required), or sign in now.');
+          setAuthMode('signin');
         }
       } else {
         const { error: signInErr } = await supabase.auth.signInWithPassword({ email, password });
@@ -84,10 +91,18 @@ const Login: React.FC = () => {
             <div className="login-logo">
               <ShieldCheck size={30} />
             </div>
-            <h2>{isSignUp ? 'Create Study Account' : 'Welcome Back'}</h2>
+            <h2>
+              {authMode === 'signup'
+                ? 'Create Study Account'
+                : authMode === 'reset'
+                ? 'Reset Password'
+                : 'Welcome Back'}
+            </h2>
             <p>
-              {isSignUp
+              {authMode === 'signup'
                 ? 'Start tracking your Texas DPS permit progress.'
+                : authMode === 'reset'
+                ? 'Enter your email and we will send you a password reset link.'
                 : 'Sign in to sync your scores, missed questions, and checklist.'}
             </p>
           </div>
@@ -115,39 +130,96 @@ const Login: React.FC = () => {
               />
             </div>
 
-            <div className="field-group">
-              <label htmlFor="password" className="field-label">Password</label>
-              <input
-                id="password"
-                type="password"
-                required
-                minLength={6}
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                placeholder="••••••••"
-                className="field-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+            {authMode !== 'reset' && (
+              <div className="field-group">
+                <div className="field-label-row">
+                  <label htmlFor="password" className="field-label">Password</label>
+                  {authMode === 'signin' && (
+                    <button
+                      type="button"
+                      className="login-toggle-btn forgot-link"
+                      onClick={() => {
+                        setAuthMode('reset');
+                        setError(null);
+                        setNotice(null);
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={authMode === 'signup' ? 'new-password' : 'current-password'}
+                  placeholder="••••••••"
+                  className="field-input"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+            )}
 
             <button type="submit" className="btn btn-primary btn-lg login-submit" disabled={loading}>
-              {loading ? 'Please wait...' : isSignUp ? 'Create Account' : 'Sign In'}
+              {loading
+                ? 'Please wait...'
+                : authMode === 'signup'
+                ? 'Create Account'
+                : authMode === 'reset'
+                ? 'Send Reset Link'
+                : 'Sign In'}
             </button>
           </form>
 
           <div className="login-footer">
-            {isSignUp ? 'Already have an account?' : "Don't have an account yet?"}{' '}
-            <button
-              type="button"
-              className="login-toggle-btn"
-              onClick={() => {
-                setIsSignUp(!isSignUp);
-                setError(null);
-                setNotice(null);
-              }}
-            >
-              {isSignUp ? 'Sign In' : 'Sign Up'}
-            </button>
+            {authMode === 'signup' ? (
+              <>
+                Already have an account?{' '}
+                <button
+                  type="button"
+                  className="login-toggle-btn"
+                  onClick={() => {
+                    setAuthMode('signin');
+                    setError(null);
+                    setNotice(null);
+                  }}
+                >
+                  Sign In
+                </button>
+              </>
+            ) : authMode === 'reset' ? (
+              <>
+                Remembered it?{' '}
+                <button
+                  type="button"
+                  className="login-toggle-btn"
+                  onClick={() => {
+                    setAuthMode('signin');
+                    setError(null);
+                    setNotice(null);
+                  }}
+                >
+                  Back to Sign In
+                </button>
+              </>
+            ) : (
+              <>
+                Don&apos;t have an account yet?{' '}
+                <button
+                  type="button"
+                  className="login-toggle-btn"
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setError(null);
+                    setNotice(null);
+                  }}
+                >
+                  Sign Up
+                </button>
+              </>
+            )}
           </div>
         </section>
       </div>
