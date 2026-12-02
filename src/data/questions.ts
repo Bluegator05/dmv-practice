@@ -1,1609 +1,2183 @@
 export type Category =
-    | 'Signs, Signals & Markings'
-    | 'Rules of the Road'
-    | 'Safe Driving Practices'
-    | 'Speed Limits & Distances'
-    | 'Alcohol & Drugs';
+  | 'Signs, Signals & Markings'
+  | 'Rules of the Road'
+  | 'Texas Teen GDL & Licensing'
+  | 'Speed Limits & Distances'
+  | 'Safe Driving Practices'
+  | 'Alcohol & Drugs';
 
 export interface Question {
-    id: string;
-    question: string;
-    options: string[];
-    correctAnswer: number;
-    explanation: string;
-    category: Category;
+  id: string;
+  category: Category;
+  question: string;
+  options: [string, string, string, string];
+  correctAnswer: number; // 0-based index into options
+  explanation: string;
+  signId?: string; // Optional reference to signs.ts for visual road-sign questions
+  handbookRef?: string;
 }
 
+export const CATEGORIES: Category[] = [
+  'Signs, Signals & Markings',
+  'Rules of the Road',
+  'Texas Teen GDL & Licensing',
+  'Speed Limits & Distances',
+  'Safe Driving Practices',
+  'Alcohol & Drugs',
+];
+
+/**
+ * Weighted 30-question blueprint modeled after the official Texas DPS Class C Knowledge Exam.
+ */
+export const EXAM_BLUEPRINT: Record<Category, number> = {
+  'Signs, Signals & Markings': 8,
+  'Rules of the Road': 7,
+  'Texas Teen GDL & Licensing': 4,
+  'Speed Limits & Distances': 4,
+  'Safe Driving Practices': 4,
+  'Alcohol & Drugs': 3,
+};
+
 export const questions: Question[] = [
-    {
-        id: 'q1',
-        question: 'When approaching an intersection where a "Yield" sign is posted, you must:',
-        options: [
-            'Stop completely before proceeding, even if no other traffic is present',
-            'Slow down to a reasonable speed and yield right-of-way to all vehicles',
-            'Maintain your speed and assume others will yield to you',
-            'Sound your horn to warn other drivers before proceeding'
-        ],
-        correctAnswer: 1,
-        explanation: 'A yield sign means you must slow down to a safe speed and be prepared to stop. Let other vehicles, bicycles, or pedestrians pass before you proceed.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q2',
-        question: 'In Texas, the maximum speed limit on a rural interstate highway is:',
-        options: [
-            '55 mph',
-            '65 mph',
-            '70 mph',
-            '75 mph (or up to 85 mph where posted)'
-        ],
-        correctAnswer: 3,
-        explanation: 'The standard maximum speed limit on Texas rural interstates is 75 mph, though it may be posted up to 80 or 85 mph on specific stretches of I-10 and state highways.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q3',
-        question: 'If you are driving and a dust storm blows across the freeway causing reduced visibility, you should reduce your speed and turn on your:',
-        options: [
-            'High beam headlights',
-            'Low beam headlights',
-            'Interior lights',
-            'Hazard warning lights only'
-        ],
-        correctAnswer: 1,
-        explanation: 'You should always use low beam headlights in conditions where visibility is reduced, such as dust storms, fog, or heavy rain. High beams will reflect off the particles and make it harder to see.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q4',
-        question: 'When parallel parking on a level street, your wheels should be within what distance of the curb?',
-        options: [
-            '6 inches',
-            '18 inches',
-            '24 inches',
-            '36 inches'
-        ],
-        correctAnswer: 1,
-        explanation: 'In Texas, when parallel parking, your vehicle\'s right wheels must be within 18 inches of the right-hand curb.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q5',
-        question: 'When sharing the road with a commercial motor vehicle (large truck), you should:',
-        options: [
-            'Tailgate closely to draft behind the truck',
-            'Leave more space in front of your vehicle if you are driving behind them',
-            'Pass them on the right side if there is room',
-            'Honk your horn at intersections so they know you are there'
-        ],
-        correctAnswer: 1,
-        explanation: 'Large commercial trucks have large blind spots (No-Zones) and require a longer distance to stop. You should leave plenty of following distance.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q6',
-        question: 'Unless otherwise posted, the speed limit in an urban district or residential area is:',
-        options: [
-            '20 mph',
-            '25 mph',
-            '30 mph',
-            '35 mph'
-        ],
-        correctAnswer: 2,
-        explanation: 'The maximum speed limit in an urban district or residential area is typically 30 mph unless otherwise posted.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q7',
-        question: 'When you hear a siren, bell, or see a flashing red light coming toward you, from any direction, you must:',
-        options: [
-            'Maintain speed but pull over into the right lane',
-            'Speed up and get out of the way',
-            'Yield the right-of-way to the emergency vehicle by pulling to the right edge of the roadway and stopping',
-            'Continue driving normally if the vehicle is on the opposite side of a divided highway'
-        ],
-        correctAnswer: 2,
-        explanation: 'Texas law requires drivers to yield the right-of-way to emergency vehicles. Pull over to the right edge of the road and stop until the vehicle has passed.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q8',
-        question: 'A solid yellow line on your side of the center stripe means:',
-        options: [
-            'Do not pass',
-            'Pass only if traffic is clear',
-            'Slow down and proceed with caution',
-            'You are approaching a school zone'
-        ],
-        correctAnswer: 0,
-        explanation: 'A solid yellow line on your side of the center line means you are in a no-passing zone.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q9',
-        question: 'If you are involved in a crash that results in injury or death, or property damage of $1,000 or more, you must:',
-        options: [
-            'Report the crash to the appropriate law enforcement agency immediately',
-            'Notify your insurance company within 30 days',
-            'Leave a note on the other vehicle if unattended, then drive home',
-            'Call a tow truck and leave the scene'
-        ],
-        correctAnswer: 0,
-        explanation: 'Texas law requires you to immediately report to law enforcement any crash resulting in injury, death, or property damage to an apparent extent of $1,000 or more.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q10',
-        question: 'Refusal to consent to a blood alcohol content (BAC) test will result in:',
-        options: [
-            'A fine of $2,000',
-            'Automatic suspension of your driver license for at least 180 days',
-            'A mandatory jail sentence of 30 days',
-            'Your vehicle being impounded immediately'
-        ],
-        correctAnswer: 1,
-        explanation: 'Under the Implied Consent Law, refusing to take a blood or breath test will result in the suspension of your driver license for at least 180 days (for a first refusal).',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q11',
-        question: 'When returning to the right lane after passing another vehicle, you should not pull back in until:',
-        options: [
-            'You are one car length ahead',
-            'The passed vehicle honks',
-            'You can see the passed vehicle in your inside rearview mirror',
-            'You can see the driver in your side mirror'
-        ],
-        correctAnswer: 2,
-        explanation: 'Before returning to the right lane after passing, make sure you can see the entire vehicle you just passed in your inside rearview mirror.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q12',
-        question: 'Under Texas law, the Zero Tolerance policy for minors means:',
-        options: [
-            'Minors get zero warnings for speeding',
-            'Minors cannot have a drop of alcohol in their system while driving',
-            'Minors cannot carry passengers under 18',
-            'Minors cannot drive between midnight and 5 AM'
-        ],
-        correctAnswer: 1,
-        explanation: 'Texas has a Zero Tolerance law for minors under 21. Any detectable amount of alcohol in their system while driving is a criminal offense.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q13',
-        question: 'When parking on a hill headed downhill, with or without a curb, you should:',
-        options: [
-            'Turn your wheels to the right (toward the edge of the road)',
-            'Turn your wheels to the left (toward the center of the road)',
-            'Keep your wheels straight',
-            'Only use your parking brake, wheel direction does not matter'
-        ],
-        correctAnswer: 0,
-        explanation: 'When parking facing downhill, you should turn your front wheels right, toward the curb or edge of the road, so the vehicle will roll off the street if the brakes fail.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q14',
-        question: 'A flashing red traffic light means:',
-        options: [
-            'Stop, then proceed when safe (treat as a stop sign)',
-            'Slow down and proceed with caution',
-            'Wait for the light to turn green',
-            'The intersection is closed'
-        ],
-        correctAnswer: 0,
-        explanation: 'A flashing red light has the same meaning as a stop sign. You must come to a complete stop, yield the right-of-way to cross traffic, and proceed only when it is safe.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q15',
-        question: 'You must signal your intention to turn continuously for at least:',
-        options: [
-            '50 feet before the turn',
-            '100 feet before the turn',
-            '200 feet before the turn',
-            '300 feet before the turn'
-        ],
-        correctAnswer: 1,
-        explanation: 'You must signal a turn continuously for at least 100 feet before you actually make the turn.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q16',
-        question: 'When approaching a school bus with flashing red lights and a stop sign extended, you must:',
-        options: [
-            'Slow down to 10 mph and proceed with caution',
-            'Stop only if you are behind the bus',
-            'Stop regardless of your direction of travel, unless on a divided highway separated by a median or physical barrier',
-            'Honk to warn children and proceed'
-        ],
-        correctAnswer: 2,
-        explanation: 'You must stop for a school bus with flashing red lights operating, from any direction, unless the roadway is separated by a physical barrier or unpaved median.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q17',
-        question: 'If your vehicle starts to skid on a wet road, you should:',
-        options: [
-            'Brake hard immediately',
-            'Steer in the opposite direction of the skid',
-            'Take your foot off the gas and steer in the direction of the skid',
-            'Accelerate out of the skid'
-        ],
-        correctAnswer: 2,
-        explanation: 'If you start to skid, take your foot off the gas pedal and carefully steer in the direction you want the front of the vehicle to go (the direction of the skid). Do not hit the brakes.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q18',
-        question: 'Bicyclists on Texas roadways:',
-        options: [
-            'Must ride facing oncoming traffic',
-            'Have the same rights and responsibilities as drivers of motor vehicles',
-            'Are not required to obey traffic signals',
-            'Must yield to vehicles at all times'
-        ],
-        correctAnswer: 1,
-        explanation: 'Under Texas law, a bicycle is considered a vehicle, and bicyclists have the same rights and must obey the same traffic laws as drivers of motor vehicles.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q19',
-        question: 'When approaching an intersection equipped with a yield sign, you must:',
-        options: [
-            'Always stop before proceeding',
-            'Slow down and yield right-of-way to traffic in the intersection',
-            'Speed up to merge smoothly with traffic',
-            'Flash your lights to warn other drivers'
-        ],
-        correctAnswer: 1,
-        explanation: 'A yield sign requires you to slow down and yield the right-of-way to vehicles and pedestrians already in the intersection or approaching closely on another roadway.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q20',
-        question: 'Hydroplaning occurs when:',
-        options: [
-            'Your tires lose traction and ride on a layer of water',
-            'You drive through deep mud',
-            'Your brakes lock up on ice',
-            'You turn too sharply on a wet road'
-        ],
-        correctAnswer: 0,
-        explanation: 'Hydroplaning happens when your tires lose contact with the road and ride on a thin layer of water. It can occur at speeds as low as 35 mph.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q21',
-        question: 'A solid white line between lanes of traffic moving in the same direction indicates:',
-        options: [
-            'Passing is permitted',
-            'You are in a school zone',
-            'Lane changes are discouraged or prohibited; stay in your lane',
-            'High-Occupancy Vehicle (HOV) lane only'
-        ],
-        correctAnswer: 2,
-        explanation: 'A solid white line marking lanes indicates that lane changing is discouraged. You should generally stay in your lane unless it is absolutely necessary to change safely.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q22',
-        question: 'If you blow a tire while driving, you should first:',
-        options: [
-            'Slam on the brakes',
-            'Hold the steering wheel firmly and take your foot off the gas',
-            'Pull the parking brake',
-            'Turn off the engine'
-        ],
-        correctAnswer: 1,
-        explanation: 'If you experience a blowout, grip the steering wheel firmly to maintain control, take your foot off the gas pedal to slow down gradually, and do not brake hard.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q23',
-        question: 'At an uncontrolled intersection (no signs or signals), who has the right-of-way?',
-        options: [
-            'The vehicle on the left',
-            'The vehicle that is moving faster',
-            'The vehicle on the right',
-            'The largest vehicle'
-        ],
-        correctAnswer: 2,
-        explanation: 'At an intersection without signs or signals, you must yield the right-of-way to any vehicle that has entered the intersection from your right or is approaching from your right.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q24',
-        question: 'In Texas, a person is legally intoxicated with a Blood Alcohol Concentration (BAC) of:',
-        options: [
-            '0.04% or higher',
-            '0.06% or higher',
-            '0.08% or higher',
-            '0.10% or higher'
-        ],
-        correctAnswer: 2,
-        explanation: 'In Texas, you are legally intoxicated if your Blood Alcohol Concentration (BAC) reaches 0.08% or higher.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q25',
-        question: 'When following another vehicle, how much following distance should you maintain under good weather and road conditions?',
-        options: [
-            'At least 1 second',
-            'At least 2 seconds',
-            'At least 3 to 4 seconds',
-            'At least 6 seconds'
-        ],
-        correctAnswer: 2,
-        explanation: 'Under ideal driving conditions, you should maintain a following distance of at least 3 to 4 seconds behind the vehicle in front of you. Increase this distance in bad weather or heavy traffic.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q26',
-        question: 'If you are driving and a heavy fog settles in, you should:',
-        options: [
-            'Turn on your high beams for better visibility',
-            'Turn on your hazard lights and continue at the speed limit',
-            'Slow down, use low beam headlights, and increase your following distance',
-            'Pull over safely and completely off the road if visibility is near zero'
-        ],
-        correctAnswer: 2,
-        explanation: 'In heavy fog, you must slow down, increase your following distance, and use your low beam headlights. High beams reflect off the fog and make visibility worse.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q27',
-        question: 'A sign shaping like a pennant (sideways triangle) means:',
-        options: [
-            'School zone',
-            'Yield',
-            'No passing zone',
-            'Railroad crossing ahead'
-        ],
-        correctAnswer: 2,
-        explanation: 'A pennant-shaped sign, usually located on the left side of a two-way roadway, indicates a no passing zone.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q28',
-        question: 'When a traffic signal is showing a flashing yellow light, you should:',
-        options: [
-            'Stop completely',
-            'Slow down and proceed with caution',
-            'Speed up to clear the intersection quickly',
-            'Treat it as a four-way stop'
-        ],
-        correctAnswer: 1,
-        explanation: 'A flashing yellow light warns drivers to slow down and proceed with caution.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q29',
-        question: 'You should dim your headlights when you are within how many feet of an oncoming vehicle?',
-        options: [
-            '200 feet',
-            '300 feet',
-            '500 feet',
-            '1,000 feet'
-        ],
-        correctAnswer: 2,
-        explanation: 'You must dim your headlights (switch to low beams) when you are within 500 feet of an approaching vehicle and within 300 feet of a vehicle you are following.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q30',
-        question: 'Texting while driving in Texas is:',
-        options: [
-            'Legal if done at a stop light',
-            'Legal for adults over 21',
-            'Illegal for all drivers',
-            'Legal unless in a school zone'
-        ],
-        correctAnswer: 2,
-        explanation: 'Texting while driving is illegal for all drivers in Texas, everywhere in the state.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q31',
-        question: 'What is the maximum speed limit for a school bus on a Texas highway?',
-        options: ['50 mph', '55 mph', '60 mph', '65 mph'],
-        correctAnswer: 2,
-        explanation: 'The maximum speed limit for a school bus that has passed a commercial motor vehicle inspection and is traveling on a highway is 60 mph.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q32',
-        question: 'When exiting a highway, you should begin to slow down:',
-        options: ['Before entering the deceleration lane', 'As soon as you enter the deceleration lane', 'When you reach the exit ramp', 'Only if there is traffic ahead'],
-        correctAnswer: 1,
-        explanation: 'You should not slow down until you move into the deceleration lane. Slowing down on the highway itself can cause a rear-end collision.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q33',
-        question: 'In Texas, children under what age must be secured in a child passenger safety seat system unless they are taller than 4 feet 9 inches?',
-        options: ['4 years old', '6 years old', '8 years old', '10 years old'],
-        correctAnswer: 2,
-        explanation: 'Texas law requires children under 8 years old to be secured in a child passenger safety seat system, unless they are taller than 4 feet 9 inches.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q34',
-        question: 'When driving in fog, you can see better by:',
-        options: ['Using high beam headlights', 'Using low beam headlights', 'Using parking lights only', 'Turning on interior dome lights'],
-        correctAnswer: 1,
-        explanation: 'Use low beam headlights in fog. High beams reflect off the moisture in the air, creating a glaring wall of light that makes it harder to see.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q35',
-        question: 'A solid double yellow line in the center of the roadway means:',
-        options: ['Passing is permitted when safe', 'Passing is prohibited for vehicles traveling in either direction', 'Passing is permitted only for the lane with the broken line', 'You are in a one-way street'],
-        correctAnswer: 1,
-        explanation: 'A solid double yellow line means passing is prohibited. You may only cross it to make a left turn into or out of an alley, private road, or driveway.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q36',
-        question: 'If you are being tailgated, you should:',
-        options: ['Slam on your brakes to warn the driver', 'Speed up to lose the tailgater', 'Move to the right lane or slow down gradually to let them pass', 'Turn on your hazard lights'],
-        correctAnswer: 2,
-        explanation: 'If another driver is following too closely, do not brake suddenly. Move to another lane if possible, or gently tap your brakes and slow down gradually to encourage them to pass.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q37',
-        question: 'At a roundabout, you must yield to:',
-        options: ['Vehicles entering from the right', 'Vehicles entering from the left', 'Traffic already in the roundabout', 'No one, large vehicles have right-of-way'],
-        correctAnswer: 2,
-        explanation: 'When approaching a roundabout, you must yield the right-of-way to traffic already circulating inside the roundabout.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q38',
-        question: 'A diamond-shaped sign with a plus symbol (+) indicates:',
-        options: ['Hospital ahead', 'Crossroad intersection ahead', 'Church ahead', 'First aid station'],
-        correctAnswer: 1,
-        explanation: 'A yellow diamond with a black plus sign (+) warns of a crossroad intersection ahead. Be prepared to yield.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q39',
-        question: 'If your vehicle plunges into deep water, you should immediately:',
-        options: ['Wait for the car to fill with water before opening the door', 'Roll down the side windows before the electronics short out', 'Call 911 immediately', 'Climb into the back seat'],
-        correctAnswer: 1,
-        explanation: 'If you sink in water, quickly roll down the windows. Once the water reaches the windows, water pressure will make it impossible to open the doors until the car is completely filled.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q40',
-        question: 'It is illegal for a person 21 years of age or older to drive with a blood alcohol concentration (BAC) that is ___ or higher.',
-        options: ['0.04%', '0.06%', '0.08%', '0.10%'],
-        correctAnswer: 2,
-        explanation: 'In Texas, you are legally intoxicated if your BAC is 0.08% or higher.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q41',
-        question: 'When a pedestrian is walking across the street within a crosswalk at an intersection without traffic signals, you must:',
-        options: ['Honk your horn and proceed', 'Yield the right-of-way to the pedestrian', 'Speed up to pass them quickly', 'Try to drive around them'],
-        correctAnswer: 1,
-        explanation: 'Drivers must yield the right-of-way to pedestrians crossing the roadway in a marked crosswalk or within an unmarked crosswalk at an intersection.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q42',
-        question: 'If you are driving and a tire suddenly goes flat, what should you do first?',
-        options: ['Slam on the brakes', 'Grip the steering wheel firmly and take your foot off the gas', 'Pull the emergency brake', 'Steer sharply towards the shoulder'],
-        correctAnswer: 1,
-        explanation: 'If you have a blowout, hold the steering wheel tightly, take your foot off the gas, and let the vehicle coast to a stop. Do not slam on the brakes.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q43',
-        question: 'You must use your headlights from one-half hour after sunset until:',
-        options: ['Sunrise', 'One-half hour before sunrise', 'An hour before sunrise', 'You turn off the engine'],
-        correctAnswer: 1,
-        explanation: 'Texas law requires headlights to be turned on from a half hour after sunset until a half hour before sunrise, or whenever visibility is less than 1,000 feet.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q44',
-        question: 'A sign with a red circle and a slash across a black arrow pointing right means:',
-        options: ['Right turn permitted', 'One way street to the right', 'Right turns are prohibited', 'Curve to the right ahead'],
-        correctAnswer: 2,
-        explanation: 'A red circle with a slash through it universally means "NO." A slash across a right-pointing arrow means you cannot make a right turn.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q45',
-        question: 'When approaching an intersection with a non-operating (broken) traffic signal, you should:',
-        options: ['Treat it as a four-way stop sign', 'Proceed cautiously without stopping', 'Wait for police to direct traffic', 'Honk your horn and speed through'],
-        correctAnswer: 0,
-        explanation: 'If traffic lights are out of order, you must treat the intersection as a four-way stop.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q46',
-        question: 'The blind spots where truck drivers cannot see you are called:',
-        options: ['Zero-zones', 'No-zones', 'Dead-zones', 'Draft-zones'],
-        correctAnswer: 1,
-        explanation: 'Commercial trucks have large blind spots called "No-Zones" located directly in front, directly behind, and along both sides.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q47',
-        question: 'To avoid highway hypnosis while driving on the interstate for long periods, you should:',
-        options: ['Stare continuously at the center line', 'Rest your eyes by closing them for slow seconds', 'Keep shifting your eyes and look at different objects', 'Turn on the heater to stay comfortable'],
-        correctAnswer: 2,
-        explanation: 'To prevent "highway hypnosis," avoid staring at any one thing for too long. Keep your eyes moving, check your mirrors frequently, and look at the road ahead.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q48',
-        question: 'If two vehicles arrive at an uncontrolled intersection at the same time, who has the right-of-way?',
-        options: ['The vehicle on the left', 'The larger vehicle', 'The vehicle on the right', 'The vehicle going straight'],
-        correctAnswer: 2,
-        explanation: 'At an intersection without traffic control signs or signals (an uncontrolled intersection), the driver approaching from the left must yield to the driver approaching from the right.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q49',
-        question: 'In Texas, what is the mandatory penalty for a first conviction of driving without car insurance?',
-        options: ['Jail time', 'Vehicle impoundment', 'A fine between $175 and $350', 'Immediate license revocation for 1 year'],
-        correctAnswer: 2,
-        explanation: 'A first conviction for driving without required liability insurance in Texas carries a fine of between $175 and $350.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q50',
-        question: 'When preparing to make a left turn from a two-way street, you should position your vehicle:',
-        options: ['In the far right lane', 'As close to the center line as possible', 'On the right shoulder', 'In the middle of the intersection while waiting'],
-        correctAnswer: 1,
-        explanation: 'When making a left turn, approach the turn in the lane nearest to the center of the road.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q51',
-        question: 'What is the speed limit in a designated school zone when lights are flashing?',
-        options: ['15 mph', '20 mph', '25 mph', '30 mph'],
-        correctAnswer: 1,
-        explanation: 'The speed limit in an active school zone in Texas is 20 mph unless otherwise posted.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q52',
-        question: 'A solid white line across an intersection indicates:',
-        options: ['Pedestrian crosswalk', 'Where you must stop for a stop sign or red light', 'A turning lane', 'The edge of the roadway'],
-        correctAnswer: 1,
-        explanation: 'A solid white line across your lane at an intersection shows where you must bring your vehicle to a complete stop.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q53',
-        question: 'When parking uphill against a curb, you should turn your front wheels:',
-        options: ['Away from the curb', 'Toward the curb', 'Straight ahead', 'It does not matter'],
-        correctAnswer: 0,
-        explanation: 'When parking headed uphill along a curb, turn your front wheels to the left (away from the curb) and let the vehicle roll back slightly until the right front wheel touches the curb.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q54',
-        question: 'If you refuse to take a blood or breath test when requested by a police officer:',
-        options: ['You will be fined $500', 'Your driver license will be automatically suspended', 'You will be required to attend driving school', 'Nothing happens unless you are convicted'],
-        correctAnswer: 1,
-        explanation: 'Under the Implied Consent Law, if you refuse a breath or blood test, your license will be automatically suspended for at least 180 days.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q55',
-        question: 'When passing a bicyclist, you should maintain a minimum safe distance of:',
-        options: ['1 foot', '2 feet', '3 feet', '6 feet'],
-        correctAnswer: 2,
-        explanation: 'Drivers should maintain a minimum passing distance of at least 3 feet when passing a bicyclist.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q56',
-        question: 'When approaching a four-way stop, two vehicles arrive at the same time at perpendicular streets. You are on the left; the other driver is on your right. Who has the right-of-way?',
-        options: [
-            'You do, because you arrived first',
-            'You do, because you are on the main road',
-            'The driver on your right',
-            'Whoever is turning left'
-        ],
-        correctAnswer: 2,
-        explanation: 'When drivers arrive at the same time, the driver on the right has the right-of-way.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q57',
-        question: 'When must you yield to pedestrians?',
-        options: [
-            'Only at marked crosswalks',
-            'Only when traffic signals show WALK',
-            'At crosswalks and intersections, whether marked or unmarked',
-            'Only in school zones'
-        ],
-        correctAnswer: 2,
-        explanation: 'Drivers must yield to pedestrians in both marked and unmarked crosswalks at intersections.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q58',
-        question: 'When turning right on a red light in Texas, you must:',
-        options: [
-            'Slow down and turn if traffic is clear',
-            'Stop, yield to traffic and pedestrians, and turn if no sign prohibits it',
-            'Stop only if pedestrians are present',
-            'Turn right only when the light turns green'
-        ],
-        correctAnswer: 1,
-        explanation: 'Right turn on red is allowed after a complete stop and yielding, unless a sign says "No Turn on Red."',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q59',
-        question: 'When entering a freeway from an entrance ramp, you should:',
-        options: [
-            'Stop at the end of the ramp and wait for a gap',
-            'Drive slowly on the shoulder until you can merge',
-            'Use the acceleration lane to match the speed of traffic and merge safely',
-            'Signal and force traffic to let you in'
-        ],
-        correctAnswer: 2,
-        explanation: 'Use the acceleration lane to adjust your speed to the flow of freeway traffic before merging.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q60',
-        question: 'You are driving in the left lane and a faster vehicle is approaching from behind. You should:',
-        options: [
-            'Maintain your speed; they must slow down',
-            'Speed up',
-            'Move to the right lane when safe',
-            'Apply your brakes to discourage tailgating'
-        ],
-        correctAnswer: 2,
-        explanation: 'The left lane is generally for passing; move right when safe to let faster traffic pass.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q61',
-        question: 'On a two-lane road, you may legally pass another vehicle on the right:',
-        options: [
-            'When the other vehicle is making or about to make a left turn',
-            'Anytime traffic is slow',
-            'On the shoulder',
-            'In a no-passing zone'
-        ],
-        correctAnswer: 0,
-        explanation: 'You may pass on the right only when the other vehicle is turning left and there is enough space on the roadway (not the shoulder).',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q62',
-        question: 'If you miss your exit on the freeway, you should:',
-        options: [
-            'Back up carefully to the exit',
-            'Make a U-turn in the median',
-            'Go to the next exit and re-enter the freeway',
-            'Stop and ask for directions on the shoulder'
-        ],
-        correctAnswer: 2,
-        explanation: 'Never back up or make a U-turn on a freeway; continue to the next exit.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q63',
-        question: 'When driving in heavy rain, you should:',
-        options: [
-            'Turn on high-beam headlights',
-            'Use low-beam headlights and reduce speed',
-            'Use only parking lights',
-            'Turn off headlights to reduce glare'
-        ],
-        correctAnswer: 1,
-        explanation: 'Use low-beam headlights and slow down to improve visibility and traction.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q64',
-        question: 'Unless otherwise posted, the speed limit on most Texas highways outside urban districts is:',
-        options: [
-            '45 mph',
-            '55 mph',
-            '60 mph',
-            '70 mph'
-        ],
-        correctAnswer: 3,
-        explanation: 'Rural state highways generally have a higher default speed limit, often around 70 mph when not otherwise posted.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q65',
-        question: 'When driving behind another vehicle, a safe following distance is:',
-        options: [
-            'One second',
-            'Two to three seconds',
-            'Four car lengths',
-            'Half a second'
-        ],
-        correctAnswer: 1,
-        explanation: 'A two- to three-second gap under good conditions is recommended to allow time to react and stop.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q66',
-        question: 'You are in a school zone with flashing lights but see no children present. The proper action is to:',
-        options: [
-            'Drive the regular road speed',
-            'Drive the posted school-zone speed limit',
-            'Stop and wait until the lights stop',
-            'Honk to warn any children nearby'
-        ],
-        correctAnswer: 1,
-        explanation: 'When school zone signals are flashing, you must obey the lower school-zone speed limit.',
-        category: 'Speed Limits & Distances'
-    },
-    {
-        id: 'q67',
-        question: 'A triangular red and white sign pointing downward at an intersection means:',
-        options: [
-            'Stop',
-            'Yield',
-            'Do not enter',
-            'Wrong way'
-        ],
-        correctAnswer: 1,
-        explanation: 'An inverted triangle sign indicates you must yield to cross traffic and pedestrians.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q68',
-        question: 'Broken white lines on the roadway mean:',
-        options: [
-            'Traffic moves in opposite directions',
-            'Traffic moves in the same direction and you may change lanes when safe',
-            'Passing is prohibited',
-            'You must stop at the line'
-        ],
-        correctAnswer: 1,
-        explanation: 'Broken white lines separate lanes of traffic moving the same way; lane changes are allowed with caution.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q69',
-        question: 'A solid white line at the edge of the roadway indicates:',
-        options: [
-            'The center of a two-way road',
-            'A lane you may not enter',
-            'The right edge of the roadway, also called the fog line',
-            'A bus-only lane'
-        ],
-        correctAnswer: 2,
-        explanation: 'A solid white edge line marks the outer edge of the roadway, helping you stay in your lane.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q70',
-        question: 'On a multi-lane highway, the left lane is generally used for:',
-        options: [
-            'Slow-moving vehicles only',
-            'Passing or faster traffic',
-            'Parking',
-            'Trucks only'
-        ],
-        correctAnswer: 1,
-        explanation: 'The left lane is typically the passing lane or for faster-moving vehicles.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q71',
-        question: 'Before changing lanes, you must:',
-        options: [
-            'Check mirrors, signal, check blind spot, then move when safe',
-            'Signal and immediately move',
-            'Honk your horn and move',
-            'Slow to a stop and then move'
-        ],
-        correctAnswer: 0,
-        explanation: 'Safe lane changes require mirror checks, signaling, checking blind spots, and moving only when clear.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q72',
-        question: 'You are turning left at a green light. An oncoming vehicle is going straight. You should:',
-        options: [
-            'Turn quickly before the oncoming vehicle',
-            'Turn only if the other driver slows',
-            'Yield to the oncoming vehicle and turn when clear',
-            'Honk and turn'
-        ],
-        correctAnswer: 2,
-        explanation: 'Vehicles going straight through an intersection at a green light have right-of-way over left-turning traffic.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q73',
-        question: 'You are at a T-intersection where your road ends and meets a through road. Who must yield?',
-        options: [
-            'The drivers on the through road',
-            'The driver on the dead-end (terminating) road',
-            'The vehicle on the left',
-            'Whoever arrived last'
-        ],
-        correctAnswer: 1,
-        explanation: 'At a T-intersection, the driver on the road that ends must yield to traffic on the through road.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q74',
-        question: 'When an emergency vehicle with flashing lights and siren is approaching from behind, you must:',
-        options: [
-            'Maintain your speed',
-            'Pull to the right and stop as soon as safe',
-            'Speed up to get out of the way',
-            'Stop in your lane immediately'
-        ],
-        correctAnswer: 1,
-        explanation: 'You must pull over to the right edge of the road and stop until the emergency vehicle passes.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q75',
-        question: 'Taking a prescription drug before driving:',
-        options: [
-            'Is always safe',
-            'Is safe if you don’t feel drowsy',
-            'Can be unsafe; many medicines affect your driving and may warn against operating vehicles',
-            'Is safer than alcohol'
-        ],
-        correctAnswer: 2,
-        explanation: 'Many prescriptions and over-the-counter drugs can impair driving; always read and follow label warnings.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q76',
-        question: 'The best way to avoid driving under the influence is:',
-        options: [
-            'Eat a large meal before drinking',
-            'Drink coffee before driving',
-            'Plan ahead for a designated driver, rideshare, or not drinking if you must drive',
-            'Drive slowly'
-        ],
-        correctAnswer: 2,
-        explanation: 'Only time lowers BAC; planning ahead to avoid driving after drinking is the safe choice.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q77',
-        question: 'You must wear a safety belt:',
-        options: [
-            'Only on highways',
-            'Only if you are under 18',
-            'In the front seats; many passengers are also required by law to be belted',
-            'Only during bad weather'
-        ],
-        correctAnswer: 2,
-        explanation: 'Texas law requires most drivers and passengers to use seat belts, especially in the front seat, and often in the back seat as well.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q78',
-        question: 'A Texas learner license (instruction permit) for a teen typically allows driving:',
-        options: [
-            'Alone at any time',
-            'Only with a licensed adult of at least 21 years old in the front seat',
-            'Only to and from school',
-            'Only during daylight'
-        ],
-        correctAnswer: 1,
-        explanation: 'With a learner license, a teen must be accompanied in the front seat by a licensed adult aged 21 or older.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q79',
-        question: 'During the first months of holding a provisional license as a teen, Texas GDL laws restrict:',
-        options: [
-            'Nighttime driving and the number of young passengers',
-            'Highway driving only',
-            'All driving after 5 p.m.',
-            'Use of seat belts'
-        ],
-        correctAnswer: 0,
-        explanation: 'Provisional licenses often limit late-night driving and passengers under a certain age, except family members.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q80',
-        question: 'Using a wireless communication device (like a phone) while driving as a novice/teen driver:',
-        options: [
-            'Is allowed for texting at red lights',
-            'Is allowed if using one hand',
-            'Is generally prohibited, especially for texting and handheld use',
-            'Is encouraged for navigation'
-        ],
-        correctAnswer: 2,
-        explanation: 'Texas law restricts cell phone use for young drivers, particularly texting and handheld use while driving.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q81',
-        question: 'A conviction for driving under the influence as a minor can result in:',
-        options: [
-            'Only a warning',
-            'License suspension, fines, community service, and alcohol education requirements',
-            'Only a small fine',
-            'No penalties until age 21'
-        ],
-        correctAnswer: 1,
-        explanation: 'Even minors can face serious consequences including suspension, fines, and education requirements.',
-        category: 'Alcohol & Drugs'
-    },
-    {
-        id: 'q82',
-        question: 'To obtain a learner license as a teen in Texas, you must generally:',
-        options: [
-            'Be at least 15, enrolled in or have completed an approved driver education course, and meet documentation requirements',
-            'Be 13 with parental permission',
-            'Already own a car',
-            'Pass the driving (road) test first'
-        ],
-        correctAnswer: 0,
-        explanation: 'Teens usually must be at least 15, in driver education, and present required identification and school/ residency documents.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q83',
-        question: 'When approaching a railroad crossing with no gates or lights and you see a train coming, you must stop:',
-        options: [
-            'At least 15 feet from the tracks',
-            'Exactly on the tracks',
-            'Only if the train sounds its horn',
-            'Only if other cars are stopped'
-        ],
-        correctAnswer: 0,
-        explanation: 'Stop no closer than about 15 feet from the nearest rail to keep a safe distance from passing trains.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q84',
-        question: 'If your vehicle begins to skid on a slippery road, you should:',
-        options: [
-            'Brake hard and hold the pedal down',
-            'Steer in the direction you want the front of the vehicle to go',
-            'Steer in the opposite direction of the skid',
-            'Turn off the engine immediately'
-        ],
-        correctAnswer: 1,
-        explanation: 'Ease off the accelerator and steer in the direction you want to go, gently correcting the skid.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q85',
-        question: 'To reduce the risk of hydroplaning, you should:',
-        options: [
-            'Increase your speed',
-            'Drive on worn tires',
-            'Slow down and avoid standing water',
-            'Use cruise control in heavy rain'
-        ],
-        correctAnswer: 2,
-        explanation: 'Slow down, especially in heavy rain or standing water, and make sure your tires are in good condition.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q86',
-        question: 'When driving at night, you should dim your high-beam headlights when you are within about:',
-        options: [
-            '50 feet of another vehicle',
-            '100 feet of another vehicle',
-            '300 feet when following and 500 feet when approaching oncoming traffic',
-            'Only in city traffic'
-        ],
-        correctAnswer: 2,
-        explanation: 'Dim high beams when following within several hundred feet or when oncoming traffic is approaching to avoid blinding other drivers.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q87',
-        question: 'If an oncoming vehicle’s bright headlights are blinding you at night, you should:',
-        options: [
-            'Look directly at the lights',
-            'Flash your high beams constantly',
-            'Look toward the right edge of your lane and keep driving safely',
-            'Close your eyes briefly'
-        ],
-        correctAnswer: 2,
-        explanation: 'Glance toward the right edge of the road to avoid glare while still monitoring your lane position.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q88',
-        question: 'When backing up your vehicle, you should:',
-        options: [
-            'Rely only on your mirrors',
-            'Turn your body and look through the rear window while backing slowly',
-            'Back quickly to clear the area',
-            'Only use the backup camera'
-        ],
-        correctAnswer: 1,
-        explanation: 'Turn and look directly out the rear window, backing slowly while using mirrors as a supplement.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q89',
-        question: 'If your vehicle’s right wheels run off the pavement onto the shoulder, you should:',
-        options: [
-            'Steer sharply back onto the road',
-            'Brake hard and hold the brake',
-            'Ease off the accelerator, steer straight, and gently return to the pavement when safe',
-            'Immediately turn left across traffic'
-        ],
-        correctAnswer: 2,
-        explanation: 'Regain control by slowing gradually and gently steering back onto the road when there is a clear gap.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q90',
-        question: 'The safest way to re-enter traffic from the shoulder is to:',
-        options: [
-            'Accelerate on the shoulder and then jerk the wheel into traffic',
-            'Come to a complete stop, then turn sharply',
-            'Signal, check mirrors and blind spots, and merge when there is enough space',
-            'Wait for other drivers to stop for you'
-        ],
-        correctAnswer: 2,
-        explanation: 'Use your signal, check for gaps, and merge smoothly when traffic permits.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q91',
-        question: 'When is it legal to drive on the left side of the roadway?',
-        options: [
-            'When passing another vehicle on a two-lane, two-way road where passing is permitted',
-            'Anytime traffic is light',
-            'Whenever you are in a hurry',
-            'On curves'
-        ],
-        correctAnswer: 0,
-        explanation: 'You may drive on the left only when passing on a two-way road with no signs or markings prohibiting passing and clear visibility.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q92',
-        question: 'Driving too slowly can be:',
-        options: [
-            'Always safe',
-            'As dangerous as driving too fast',
-            'Only dangerous on highways',
-            'Never a problem'
-        ],
-        correctAnswer: 1,
-        explanation: 'Going much slower than traffic can create conflicts and rear-end collisions, especially on higher-speed roads.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q93',
-        question: 'You must not park:',
-        options: [
-            'On a hill',
-            'Within or blocking a driveway or in front of a public or private driveway',
-            'More than one foot from the curb',
-            'In a parking lot'
-        ],
-        correctAnswer: 1,
-        explanation: 'Blocking driveways is prohibited; vehicles must not obstruct entry or exit.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q94',
-        question: 'Parking is not allowed:',
-        options: [
-            'Within an intersection',
-            'At a rest area',
-            'In your own driveway',
-            'In front of your home with hazard lights on'
-        ],
-        correctAnswer: 0,
-        explanation: 'Parking within an intersection is illegal and unsafe.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q95',
-        question: 'If you are involved in a minor crash with no injuries, you should:',
-        options: [
-            'Leave the vehicles in the lane and argue',
-            'Immediately leave the scene',
-            'Move vehicles out of the traffic lane if possible and exchange information',
-            'Refuse to show insurance'
-        ],
-        correctAnswer: 2,
-        explanation: 'If safe and drivable, move vehicles off the roadway and exchange names, addresses, and insurance information.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q96',
-        question: 'If you hit an unattended vehicle and cannot find the owner, you must:',
-        options: [
-            'Leave without doing anything',
-            'Leave a note with your name and information in a secure, visible place and report the crash if required',
-            'Wait for an hour only',
-            'Call a tow truck and leave'
-        ],
-        correctAnswer: 1,
-        explanation: 'You must leave your identifying information and follow reporting requirements.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q97',
-        question: 'It is illegal to park:',
-        options: [
-            'Within a crosswalk or on a sidewalk',
-            'In a legal parking space at the mall',
-            'Facing traffic',
-            'More than 10 minutes'
-        ],
-        correctAnswer: 0,
-        explanation: 'Parking on sidewalks or within crosswalks obstructs pedestrians and is not allowed.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q98',
-        question: 'Children are safest:',
-        options: [
-            'In the front seat with the airbag on',
-            'Properly secured in the back seat using appropriate child restraints',
-            'Sitting on an adult’s lap',
-            'With only the lap belt'
-        ],
-        correctAnswer: 1,
-        explanation: 'Child safety seats and boosters properly installed in the back seat offer the best protection.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q99',
-        question: 'When merging onto a freeway, who has the right-of-way?',
-        options: [
-            'Vehicles already on the freeway',
-            'Vehicles on the entrance ramp',
-            'The slower vehicle',
-            'Whoever uses their horn first'
-        ],
-        correctAnswer: 0,
-        explanation: 'Traffic already on the freeway has the right-of-way; merging drivers must adjust and enter when there is a safe gap.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q100',
-        question: 'When exiting a freeway, you should:',
-        options: [
-            'Slow down on the main lanes before the exit ramp',
-            'Move into the correct exit lane well in advance and slow only after entering the exit ramp',
-            'Stop on the main lanes to look for your exit',
-            'Cross several lanes at once at the last moment'
-        ],
-        correctAnswer: 1,
-        explanation: 'Plan ahead, be in the correct lane early, and reduce speed on the deceleration lane or ramp.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q101',
-        question: 'A "Do Not Enter" sign indicates:',
-        options: [
-            'You may proceed slowly',
-            'You are about to enter a lane or roadway where traffic is coming toward you',
-            'You must yield',
-            'Only trucks are prohibited'
-        ],
-        correctAnswer: 1,
-        explanation: 'This sign warns of wrong-way entry; you must not proceed past it.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q102',
-        question: 'A red and white "Wrong Way" sign means:',
-        options: [
-            'Turn right only',
-            'You are driving against traffic and must turn around immediately when safe',
-            'You may back up slowly',
-            'Parking is allowed'
-        ],
-        correctAnswer: 1,
-        explanation: '"Wrong Way" means you are going in the wrong direction on that roadway.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q103',
-        question: 'A yellow, diamond-shaped sign showing a curvy arrow means:',
-        options: [
-            'Winding road ahead',
-            'One sharp curve only',
-            'Slippery when wet',
-            'No passing'
-        ],
-        correctAnswer: 0,
-        explanation: 'The wavy arrow warns drivers of a series of curves ahead.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q104',
-        question: 'A rectangular white sign with black letters generally indicates:',
-        options: [
-            'A warning',
-            'A guide',
-            'A regulatory rule or law',
-            'A construction zone'
-        ],
-        correctAnswer: 2,
-        explanation: 'White rectangular signs usually state laws or regulations (speed limits, lane use, etc.).',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q105',
-        question: 'When you see an orange sign with black letters or symbols, it usually means:',
-        options: [
-            'Recreational area',
-            'Construction or maintenance area ahead',
-            'School zone',
-            'Hospital area'
-        ],
-        correctAnswer: 1,
-        explanation: 'Orange signs are used for temporary work zones and construction warnings.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q106',
-        question: 'A yellow sign with a walking person symbol indicates:',
-        options: [
-            'School bus stop only',
-            'Pedestrian crossing area ahead',
-            'No pedestrians allowed',
-            'Playground equipment'
-        ],
-        correctAnswer: 1,
-        explanation: 'This sign warns of areas where pedestrians frequently cross.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q107',
-        question: 'When must you use your headlights?',
-        options: [
-            'Only at night',
-            'From just before sunset to just after sunrise, and any time visibility is poor',
-            'Only in rain',
-            'Only on highways'
-        ],
-        correctAnswer: 1,
-        explanation: 'Headlights are required at night and when visibility is reduced (like fog, heavy rain, or dust).',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q108',
-        question: 'Using your horn is appropriate:',
-        options: [
-            'To greet a friend',
-            'To show frustration',
-            'To warn other road users of danger',
-            'To encourage other drivers to move faster'
-        ],
-        correctAnswer: 2,
-        explanation: 'Use the horn only to alert others to possible collisions or unsafe situations.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q109',
-        question: 'Before starting your car, you should:',
-        options: [
-            'Turn on the radio',
-            'Adjust your seat, steering wheel, mirrors, and fasten your seat belt',
-            'Rev the engine',
-            'Turn off all lights'
-        ],
-        correctAnswer: 1,
-        explanation: 'Proper adjustments and seat belt use improve control and safety before driving.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q110',
-        question: 'You are turning right from a two-way street onto another two-way street. You should turn into:',
-        options: [
-            'Any lane available',
-            'The left lane of the new street',
-            'The right lane of the new street',
-            'The center lane'
-        ],
-        correctAnswer: 2,
-        explanation: 'Turn into the nearest appropriate lane, which is the right lane on a two-way street.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q111',
-        question: 'When making a left turn from a two-way street onto a one-way street, you should:',
-        options: [
-            'Turn into the right lane of the one-way street',
-            'Turn into any lane without signaling',
-            'Turn into the left lane of the one-way street, staying close to the left curb',
-            'Turn into the far right lane only'
-        ],
-        correctAnswer: 2,
-        explanation: 'Enter the nearest lane on your side of the one-way street, which is usually the left lane.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q112',
-        question: 'To make a safe left turn, you should:',
-        options: [
-            'Start your turn wide from the right lane',
-            'Signal, move into the left lane well ahead, yield to oncoming traffic, and turn smoothly',
-            'Turn from any lane',
-            'Speed up into the turn'
-        ],
-        correctAnswer: 1,
-        explanation: 'Prepare early, be in the correct lane, and yield to oncoming vehicles and pedestrians.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q113',
-        question: 'When parallel parking, the space you choose should:',
-        options: [
-            'Be about half the length of your vehicle',
-            'Be at least one and a half times the length of your vehicle',
-            'Be exactly the same length as your car',
-            'Be on a hill only'
-        ],
-        correctAnswer: 1,
-        explanation: 'A space around one and a half times your vehicle length allows enough room to maneuver.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q114',
-        question: 'After successfully parking on a hill, you should always:',
-        options: [
-            'Leave the car in neutral without the brake',
-            'Set the parking brake and place the transmission in park (or low gear for manual)',
-            'Turn off your lights only',
-            'Leave the engine running'
-        ],
-        correctAnswer: 1,
-        explanation: 'Parking brake and proper gear selection prevent unintended vehicle movement.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q115',
-        question: 'If you encounter an aggressive driver (road rage), you should:',
-        options: [
-            'Make eye contact and gesture back',
-            'Race them',
-            'Avoid eye contact, don\'t respond, and create distance by changing lanes or exiting when safe',
-            'Stop in the lane to confront them'
-        ],
-        correctAnswer: 2,
-        explanation: 'Staying calm and avoiding escalation protects you and others.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q116',
-        question: 'You must yield to any pedestrian:',
-        options: [
-            'Only if they are using a crosswalk signal',
-            'Even if they are crossing illegally, when it is necessary to avoid hitting them',
-            'Only in marked crosswalks',
-            'Only when they are children'
-        ],
-        correctAnswer: 1,
-        explanation: 'Drivers must do everything possible to avoid a collision, even if a pedestrian is not crossing properly.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q117',
-        question: 'When passing a bicyclist, you should:',
-        options: [
-            'Pass very closely to scare them',
-            'Honk loudly and pass at normal distance',
-            'Provide a safe clearance and move to another lane if possible',
-            'Never pass'
-        ],
-        correctAnswer: 2,
-        explanation: 'Give cyclists plenty of room, changing lanes if necessary, and pass at a safe speed.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q118',
-        question: 'When driving near a large truck, you should:',
-        options: [
-            'Drive alongside the truck’s side for long periods',
-            'Stay out of its blind spots and avoid cutting in front',
-            'Follow closely behind it',
-            'Assume the driver sees you everywhere'
-        ],
-        correctAnswer: 1,
-        explanation: 'Trucks have larger blind spots; give them extra space and avoid driving where the driver may not see you.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q119',
-        question: 'A truck making a wide right turn:',
-        options: [
-            'Will always stay close to the curb',
-            'May first move to the left lane to complete the turn; never attempt to squeeze between the truck and curb',
-            'Is illegal',
-            'Must stop and wait for cars'
-        ],
-        correctAnswer: 1,
-        explanation: 'Trucks sometimes swing wide, and cars must not pass on the right inside that turning space.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q120',
-        question: 'A "No U-Turn" sign means:',
-        options: [
-            'U-turns are allowed only at night',
-            'You may make a three-point turn',
-            'You must not turn around to go in the opposite direction at that location',
-            'Only trucks cannot turn'
-        ],
-        correctAnswer: 2,
-        explanation: 'The sign prohibits reversing direction via a U-turn at that spot.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q121',
-        question: 'If your brakes fail while driving, you should:',
-        options: [
-            'Turn off the engine immediately',
-            'Pump the brake pedal, downshift to lower gears, and use the parking brake gradually while steering to a safe area',
-            'Shift to neutral and coast',
-            'Jump out of the vehicle'
-        ],
-        correctAnswer: 1,
-        explanation: 'Try to restore braking, use engine braking, and apply the parking brake slowly to avoid locking wheels.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q122',
-        question: 'If your accelerator sticks, you should:',
-        options: [
-            'Turn the key to lock the steering wheel',
-            'Keep driving until the next exit',
-            'Shift to neutral, apply brakes, and move to the side of the road',
-            'Turn off the car and hold the wheel loosely'
-        ],
-        correctAnswer: 2,
-        explanation: 'Putting the vehicle in neutral and braking lets you safely slow and stop, then address the problem.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q123',
-        question: 'Littering from a vehicle (throwing trash out of the window) can result in:',
-        options: [
-            'No penalties',
-            'Fines and possibly community service',
-            'A warning only',
-            'A parking ticket only'
-        ],
-        correctAnswer: 1,
-        explanation: 'Littering is against the law and can lead to fines and other penalties.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q124',
-        question: 'A driver’s license can be suspended for:',
-        options: [
-            'Always using turn signals',
-            'Repeated traffic violations, driving while intoxicated, or serious crashes',
-            'Driving below the speed limit',
-            'Minor parking tickets'
-        ],
-        correctAnswer: 1,
-        explanation: 'Serious offenses and repeated violations can lead to suspension.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q125',
-        question: 'Defensive driving means:',
-        options: [
-            'Driving very fast',
-            'Expecting other drivers to always follow the rules',
-            'Being aware, anticipating problems, and adjusting to avoid crashes',
-            'Driving only on familiar roads'
-        ],
-        correctAnswer: 2,
-        explanation: 'Defensive drivers scan ahead, watch other road users, and prepare to react safely.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q126',
-        question: 'When you are tired or drowsy, you should:',
-        options: [
-            'Roll down the windows; that’s enough',
-            'Drink energy drinks and keep going no matter what',
-            'Stop driving, rest, or change drivers',
-            'Turn up the radio and drive faster'
-        ],
-        correctAnswer: 2,
-        explanation: 'Drowsy driving is dangerous; the only real solution is rest or having another licensed driver take over.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q127',
-        question: 'If you use windshield wipers because of rain, it is also a good idea to:',
-        options: [
-            'Turn off your headlights',
-            'Turn on your headlights so others can see you',
-            'Drive without signals',
-            'Speed up'
-        ],
-        correctAnswer: 1,
-        explanation: 'Headlights make you more visible in rain, which improves safety.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q128',
-        question: 'When can you turn left on red in Texas?',
-        options: [
-            'From a one-way street onto another one-way street, after stopping and yielding if no sign prohibits it',
-            'Never',
-            'Anytime traffic is light',
-            'Only at night'
-        ],
-        correctAnswer: 0,
-        explanation: 'Left on red is sometimes allowed from one one-way street to another after a full stop and yielding.',
-        category: 'Rules of the Road'
-    },
-    {
-        id: 'q129',
-        question: 'If you see a "Slippery When Wet" sign, you should:',
-        options: [
-            'Speed up to get past the area',
-            'Slow down, avoid sudden maneuvers, and be prepared for reduced traction',
-            'Turn off traction control',
-            'Brake hard in the area'
-        ],
-        correctAnswer: 1,
-        explanation: 'Drive cautiously, avoiding sharp turns or sudden braking on slippery surfaces.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q130',
-        question: 'A broken yellow line on your side of the center line with a solid yellow line on the other side means:',
-        options: [
-            'Both directions may pass',
-            'Only the traffic on your side may pass when clear',
-            'No one may pass',
-            'Only the other side may pass'
-        ],
-        correctAnswer: 1,
-        explanation: 'The side with the broken line may pass when it is safe; the side with the solid line may not.',
-        category: 'Signs, Signals & Markings'
-    },
-    {
-        id: 'q131',
-        question: 'When changing lanes on a multi-lane roadway, the last thing you should do before moving into the new lane is:',
-        options: [
-            'Check your mirrors',
-            'Turn on your signal',
-            'Check your blind spot over your shoulder',
-            'Slow to a stop'
-        ],
-        correctAnswer: 2,
-        explanation: 'A final shoulder check for blind spots helps prevent collisions with vehicles not visible in mirrors.',
-        category: 'Safe Driving Practices'
-    },
-    {
-        id: 'q132',
-        question: 'You may not drive in a bike lane:',
-        options: [
-            'To make a right turn after checking for bicyclists',
-            'During the hours posted on signs that restrict motor vehicles, except when turning or entering a driveway',
-            'To pass other cars at high speed',
-            'To park anytime'
-        ],
-        correctAnswer: 2,
-        explanation: 'Bike lanes are primarily for bicycles; using them to speed past traffic is dangerous and illegal.',
-        category: 'Rules of the Road'
-    }
+  // =========================================================================
+  // 1. SIGNS, SIGNALS & MARKINGS (32 questions — 18 visual sign questions)
+  // =========================================================================
+  {
+    id: 'sg1',
+    category: 'Signs, Signals & Markings',
+    signId: 's1',
+    question: 'What does this octagonal road sign require you to do?',
+    options: [
+      'Slow down and yield only if traffic is approaching',
+      'Come to a complete stop, yield to pedestrians and cross traffic, and go only when safe',
+      'Stop only if a police officer or crossing guard is present',
+      'Yield to vehicles approaching from the left only',
+    ],
+    correctAnswer: 1,
+    explanation: 'An 8-sided (octagon) red sign ALWAYS means STOP. Come to a full stop behind the stop line or crosswalk before proceeding safely.',
+    handbookRef: 'DL-7 Ch. 5: Signs & Shapes',
+  },
+  {
+    id: 'sg2',
+    category: 'Signs, Signals & Markings',
+    signId: 's2',
+    question: 'When you see this downward-pointing triangular sign at an intersection, you must:',
+    options: [
+      'Always come to a full stop for at least 3 seconds',
+      'Speed up to merge before cross traffic arrives',
+      'Slow down and yield right-of-way to all vehicles and pedestrians, stopping if necessary',
+      'Continue at the posted speed limit because you have right-of-way',
+    ],
+    correctAnswer: 2,
+    explanation: 'An upside-down red-and-white triangle is exclusively a YIELD sign. Slow down and let cross traffic and pedestrians pass first.',
+    handbookRef: 'DL-7 Ch. 5: Signs & Shapes',
+  },
+  {
+    id: 'sg3',
+    category: 'Signs, Signals & Markings',
+    signId: 's3',
+    question: 'What does this red-and-white sign warn you about?',
+    options: [
+      'No parking at any time',
+      'Road closed for construction ahead',
+      'Do Not Enter — you are facing the wrong direction on a one-way road or ramp',
+      'Toll road ahead — stop and pay',
+    ],
+    correctAnswer: 2,
+    explanation: 'A red circle with a solid white horizontal bar means DO NOT ENTER. Entering would put you head-on into oncoming one-way traffic.',
+    handbookRef: 'DL-7 Ch. 5: Regulatory Signs',
+  },
+  {
+    id: 'sg4',
+    category: 'Signs, Signals & Markings',
+    signId: 's27',
+    question: 'If you see this red rectangular sign while entering a highway ramp, what should you do?',
+    options: [
+      'Continue to the next exit and turn around there',
+      'Pull over safely, stop immediately, and turn around when traffic is clear',
+      'Back up quickly down the highway lane',
+      'Turn on your hazard lights and drive in the shoulder',
+    ],
+    correctAnswer: 1,
+    explanation: 'A "WRONG WAY" sign means you are traveling against oncoming traffic. Stop immediately at the side of the road and safely turn around.',
+    handbookRef: 'DL-7 Ch. 5: Regulatory Signs',
+  },
+  {
+    id: 'sg5',
+    category: 'Signs, Signals & Markings',
+    signId: 's4',
+    question: 'What does this round yellow sign tell you?',
+    options: [
+      'Crossroad intersection ahead',
+      'Hospital zone ahead',
+      'Advance warning of a railroad crossing ahead',
+      'Roundabout traffic circle ahead',
+    ],
+    correctAnswer: 2,
+    explanation: 'A circular (round) yellow sign with an X and "RR" is exclusively used as an advance warning of a railroad crossing ahead.',
+    handbookRef: 'DL-7 Ch. 5: Signs & Shapes',
+  },
+  {
+    id: 'sg6',
+    category: 'Signs, Signals & Markings',
+    signId: 's33',
+    question: 'Where is this white X-shaped sign posted, and how must you treat it?',
+    options: [
+      '500 feet before a bridge; keep right',
+      'Right at the railroad tracks; treat it like a Yield sign and yield to all approaching trains',
+      'At highway construction zones; double your following distance',
+      'At four-way stops; stop for 5 seconds',
+    ],
+    correctAnswer: 1,
+    explanation: 'The Railroad Crossbuck marks the exact location of the tracks. Always look, listen, and yield to approaching trains.',
+    handbookRef: 'DL-7 Ch. 5: Railroad Crossings',
+  },
+  {
+    id: 'sg7',
+    category: 'Signs, Signals & Markings',
+    signId: 's5',
+    question: 'What does this 5-sided (pentagon) fluorescent yellow-green sign indicate?',
+    options: [
+      'State park or playground ahead',
+      'Pedestrian trail crossing only',
+      'School zone or school crossing ahead — watch carefully for children',
+      'Bicycle lane begins ahead',
+    ],
+    correctAnswer: 2,
+    explanation: 'The 5-sided pentagon ("schoolhouse") shape is reserved exclusively for School Zone and School Crossing signs.',
+    handbookRef: 'DL-7 Ch. 5: Signs & Shapes',
+  },
+  {
+    id: 'sg8',
+    category: 'Signs, Signals & Markings',
+    signId: 's26',
+    question: 'What does this pennant-shaped (sideways triangle) sign mean, and where is it posted?',
+    options: [
+      'Yield ahead; posted on the right side of the road',
+      'No Passing Zone begins; posted on the LEFT side of a two-lane roadway',
+      'Slow-moving vehicle ahead; posted on highway shoulders',
+      'Merge left ahead; posted in work zones',
+    ],
+    correctAnswer: 1,
+    explanation: 'A yellow pennant marks the beginning of a No Passing Zone and is placed on the LEFT side of the road so passing drivers can see it easily.',
+    handbookRef: 'DL-7 Ch. 5: Signs & Shapes',
+  },
+  {
+    id: 'sg9',
+    category: 'Signs, Signals & Markings',
+    signId: 's6',
+    question: 'What does this regulatory sign mean?',
+    options: [
+      'Right lane must turn right',
+      'Sharp curve to the right ahead',
+      'Right turns are prohibited',
+      'Merge right ahead',
+    ],
+    correctAnswer: 2,
+    explanation: 'A red circle with a diagonal slash over a black symbol always prohibits that maneuver—here, NO RIGHT TURN.',
+    handbookRef: 'DL-7 Ch. 5: Regulatory Signs',
+  },
+  {
+    id: 'sg10',
+    category: 'Signs, Signals & Markings',
+    signId: 's7',
+    question: 'What action is prohibited by this road sign?',
+    options: [
+      'Passing on the left',
+      'Making a U-turn',
+      'Turning left at a green arrow',
+      'Parking on the left side of the road',
+    ],
+    correctAnswer: 1,
+    explanation: 'The red circle and slash over the U-shaped arrow means U-turns are illegal at that location.',
+    handbookRef: 'DL-7 Ch. 5: Regulatory Signs',
+  },
+  {
+    id: 'sg11',
+    category: 'Signs, Signals & Markings',
+    signId: 's10',
+    question: 'What does this yellow diamond sign warn you about?',
+    options: [
+      'Divided highway ends ahead',
+      'Divided highway begins ahead — keep to the right of the median',
+      'Road narrows to one lane',
+      'Two-way left turn lane begins',
+    ],
+    correctAnswer: 1,
+    explanation: 'With the divider island at the TOP of the sign, traffic is splitting around a median ahead: Divided Highway Begins. Stay right.',
+    handbookRef: 'DL-7 Ch. 5: Warning Signs',
+  },
+  {
+    id: 'sg12',
+    category: 'Signs, Signals & Markings',
+    signId: 's11',
+    question: 'What does this yellow diamond warning sign indicate?',
+    options: [
+      'Divided highway begins ahead',
+      'Divided highway ends ahead — prepare for two-way traffic without a median',
+      'Highway exit ramp ahead on the left',
+      'Double lane merge ahead',
+    ],
+    correctAnswer: 1,
+    explanation: 'With the divider island at the BOTTOM of the sign, the median is ending and two-way traffic resumes ahead. Keep right.',
+    handbookRef: 'DL-7 Ch. 5: Warning Signs',
+  },
+  {
+    id: 'sg13',
+    category: 'Signs, Signals & Markings',
+    signId: 's8',
+    question: 'When you see this warning sign during rain, what should you do?',
+    options: [
+      'Use cruise control to maintain a steady speed',
+      'Slow down, increase following distance, and avoid sudden braking or sharp turns',
+      'Pump your brakes continuously to dry the tires',
+      'Drive on the paved shoulder where traction is better',
+    ],
+    correctAnswer: 1,
+    explanation: 'This "Slippery When Wet" sign warns of slick pavement. Slow down smoothly and avoid sudden steering or braking.',
+    handbookRef: 'DL-7 Ch. 5: Warning Signs',
+  },
+  {
+    id: 'sg14',
+    category: 'Signs, Signals & Markings',
+    signId: 's12',
+    question: 'What does this sign with two opposite arrows mean?',
+    options: [
+      'Passing is allowed in both lanes',
+      'You are leaving a one-way road and entering a two-way road — keep right',
+      'Reversible express lane ahead',
+      'Divided highway ahead',
+    ],
+    correctAnswer: 1,
+    explanation: 'The Two-Way Traffic sign warns that oncoming vehicles will now travel in the lane to your left. Keep to the right.',
+    handbookRef: 'DL-7 Ch. 5: Warning Signs',
+  },
+  {
+    id: 'sg15',
+    category: 'Signs, Signals & Markings',
+    signId: 's21',
+    question: 'What does this warning sign indicate about the roadway ahead?',
+    options: [
+      'A new lane is opening on the right',
+      'The right lane ends ahead — drivers in the right lane must merge left',
+      'Exit ramp on the right',
+      'Winding road ahead',
+    ],
+    correctAnswer: 1,
+    explanation: 'The right line bends inward to show the right lane is ending. Right-lane drivers must check blind spots, signal, and merge left.',
+    handbookRef: 'DL-7 Ch. 5: Warning Signs',
+  },
+  {
+    id: 'sg16',
+    category: 'Signs, Signals & Markings',
+    signId: 's32',
+    question: 'What does an orange diamond-shaped sign like this always indicate in Texas?',
+    options: [
+      'School crossing zone',
+      'State park or recreation area',
+      'Construction, highway maintenance, or work zone ahead (fines double when workers are present)',
+      'Emergency evacuation route',
+    ],
+    correctAnswer: 2,
+    explanation: 'Orange signs ALWAYS indicate construction or maintenance work zones. In Texas, traffic fines double when workers are present.',
+    handbookRef: 'DL-7 Ch. 5: Sign Colors',
+  },
+  {
+    id: 'sg17',
+    category: 'Signs, Signals & Markings',
+    signId: 's34',
+    question: 'If you see this fluorescent orange triangle with a red border on the back of a vehicle ahead, it means:',
+    options: [
+      'The vehicle is carrying hazardous materials',
+      'It is a slow-moving vehicle traveling 25 mph or less (such as farm machinery)',
+      'The vehicle is broken down and cannot move',
+      'The vehicle is an oversized commercial truck',
+    ],
+    correctAnswer: 1,
+    explanation: 'The Slow-Moving Vehicle emblem is required on vehicles designed to travel 25 mph or slower (tractors, road equipment). Slow down immediately.',
+    handbookRef: 'DL-7 Ch. 5: Special Signs',
+  },
+  {
+    id: 'sg18',
+    category: 'Signs, Signals & Markings',
+    signId: 's35',
+    question: 'What types of information are shown on BLUE highway signs like this one?',
+    options: [
+      'Highway exits, distances, and destinations',
+      'Motorist services such as hospitals, fuel, food, lodging, and rest areas',
+      'Public parks, campsites, and historic landmarks',
+      'Mandatory regulatory speed limits',
+    ],
+    correctAnswer: 1,
+    explanation: 'Blue signs provide motorist service guidance (hospitals, gas, lodging, food). Green is for directions/exits; brown is for parks/recreation.',
+    handbookRef: 'DL-7 Ch. 5: Sign Colors',
+  },
+  {
+    id: 'sg19',
+    category: 'Signs, Signals & Markings',
+    question: 'What do BROWN highway signs indicate?',
+    options: [
+      'Construction and detour routes',
+      'Public recreation areas, state parks, and cultural or historic sites',
+      'Railroad crossings and bridges',
+      'Truck weigh stations',
+    ],
+    correctAnswer: 1,
+    explanation: 'Brown guide signs direct motorists to state parks, scenic areas, recreational facilities, and historic interest points.',
+    handbookRef: 'DL-7 Ch. 5: Sign Colors',
+  },
+  {
+    id: 'sg20',
+    category: 'Signs, Signals & Markings',
+    question: 'What does a vertical rectangular white sign with black lettering generally indicate?',
+    options: [
+      'An upcoming curve or road hazard',
+      'A regulatory traffic law you must obey (such as Speed Limit or Keep Right)',
+      'A suggested advisory speed for a ramp',
+      'A scenic route or rest stop',
+    ],
+    correctAnswer: 1,
+    explanation: 'White vertical rectangular signs with black lettering state traffic laws and regulations that drivers are legally required to follow.',
+    handbookRef: 'DL-7 Ch. 5: Signs & Shapes',
+  },
+  {
+    id: 'sg21',
+    category: 'Signs, Signals & Markings',
+    question: 'A flashing RED traffic light at an intersection means you must:',
+    options: [
+      'Slow down and proceed carefully without stopping',
+      'Come to a complete stop, yield to cross traffic and pedestrians, and go when safe (same as a stop sign)',
+      'Wait until the light turns solid green',
+      'Stop only if another car is already in the intersection',
+    ],
+    correctAnswer: 1,
+    explanation: 'A flashing red signal means the exact same thing as a STOP sign: stop completely, yield right-of-way, then proceed when clear.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'sg22',
+    category: 'Signs, Signals & Markings',
+    question: 'When a traffic signal is showing a flashing YELLOW light, you should:',
+    options: [
+      'Come to a complete stop before entering the intersection',
+      'Speed up to clear the intersection quickly',
+      'Slow down and proceed through the intersection with caution',
+      'Treat the intersection as a four-way stop',
+    ],
+    correctAnswer: 2,
+    explanation: 'A flashing yellow light is a caution signal: slow down, scan carefully for cross traffic and pedestrians, and proceed with care.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'sg23',
+    category: 'Signs, Signals & Markings',
+    question: 'What does a flashing YELLOW left-turn arrow mean at a Texas intersection?',
+    options: [
+      'Left turns are protected and oncoming traffic has a red light',
+      'Left turns are strictly prohibited until the arrow turns green',
+      'Left turns are permitted, but you must yield to oncoming traffic and pedestrians first',
+      'The traffic light is malfunctioning and should be treated as a stop sign',
+    ],
+    correctAnswer: 2,
+    explanation: 'A flashing yellow arrow allows a left turn ONLY after you yield to oncoming vehicles and pedestrians—oncoming traffic has a green light.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'sg24',
+    category: 'Signs, Signals & Markings',
+    question: 'What does a steady GREEN arrow pointing left mean?',
+    options: [
+      'You must yield to oncoming straight traffic before turning',
+      'You have a protected left turn; oncoming traffic is stopped by a red light, though you should still watch for pedestrians',
+      'Only buses and emergency vehicles may turn left',
+      'Prepare to stop because the light is about to turn red',
+    ],
+    correctAnswer: 1,
+    explanation: 'A steady green arrow gives you a protected turn in the direction of the arrow while conflicting traffic faces a red signal.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'sg25',
+    category: 'Signs, Signals & Markings',
+    question: 'When approaching an intersection where the traffic signals are completely dark (power outage), Texas law requires you to:',
+    options: [
+      'Proceed at normal speed if you are on the larger street',
+      'Slow down to 15 mph and keep rolling',
+      'Stop and treat the intersection as an all-way (four-way) stop',
+      'Turn right only',
+    ],
+    correctAnswer: 2,
+    explanation: 'Under Texas law, an intersection with non-operating/dark traffic lights must be treated as a four-way stop.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'sg26',
+    category: 'Signs, Signals & Markings',
+    question: 'What do YELLOW pavement lines separate on Texas roadways?',
+    options: [
+      'Lanes of traffic moving in the same direction',
+      'Lanes of traffic moving in opposite directions',
+      'Bike lanes from motor vehicle lanes',
+      'Parking spaces from travel lanes',
+    ],
+    correctAnswer: 1,
+    explanation: 'Yellow lines separate opposing flows of traffic. White lines separate lanes moving in the same direction or mark the right road edge.',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+  {
+    id: 'sg27',
+    category: 'Signs, Signals & Markings',
+    question: 'A solid yellow line on YOUR side of the center stripe (paired with a broken yellow line on the other side) means:',
+    options: [
+      'You may pass if no oncoming vehicles are visible',
+      'Do not pass — passing is prohibited from your lane',
+      'Passing is allowed only during daylight hours',
+      'The road ahead is a one-way street',
+    ],
+    correctAnswer: 1,
+    explanation: 'When the solid yellow line is on your side of the center line, passing is illegal for your direction of travel.',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+  {
+    id: 'sg28',
+    category: 'Signs, Signals & Markings',
+    question: 'What does a double solid yellow center line mean?',
+    options: [
+      'Passing is permitted only for motorcycles',
+      'Passing is prohibited for vehicles traveling in EITHER direction',
+      'You may pass slow vehicles traveling under 30 mph',
+      'Left turns into driveways are always illegal across it',
+    ],
+    correctAnswer: 1,
+    explanation: 'Double solid yellow lines prohibit passing in both directions (though you may cross them to turn left into a driveway or alley when safe).',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+  {
+    id: 'sg29',
+    category: 'Signs, Signals & Markings',
+    question: 'What is the purpose of a center lane bordered on both sides by a solid yellow line outside and a broken yellow line inside?',
+    options: [
+      'Passing slow vehicles in heavy traffic',
+      'A shared center two-way left-turn lane used ONLY for making left turns (never for passing or driving long distances)',
+      'An emergency breakdown lane',
+      'A high-occupancy vehicle (HOV) lane',
+    ],
+    correctAnswer: 1,
+    explanation: 'This shared center lane is strictly for preparing to make a left turn from either direction—never use it as a passing or travel lane.',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+  {
+    id: 'sg30',
+    category: 'Signs, Signals & Markings',
+    question: 'What do broken WHITE lines between lanes mean?',
+    options: [
+      'Opposing traffic is in the next lane',
+      'Traffic moves in the same direction and you may change lanes when safe',
+      'Lane changes are prohibited',
+      'The lane ahead is reserved for buses only',
+    ],
+    correctAnswer: 1,
+    explanation: 'Broken white lines separate lanes going the same direction; you may cross them to change lanes after checking mirrors and blind spots.',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+  {
+    id: 'sg31',
+    category: 'Signs, Signals & Markings',
+    question: 'What does a solid WHITE line between lanes moving in the same direction indicate?',
+    options: [
+      'Pass on the right only',
+      'Stay in your lane — lane changes are discouraged or prohibited',
+      'Two-way traffic begins ahead',
+      'A crosswalk is directly ahead',
+    ],
+    correctAnswer: 1,
+    explanation: 'Solid white lane lines (common near intersections, bridges, and ramps) tell you to stay in your lane and avoid crossing.',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+  {
+    id: 'sg32',
+    category: 'Signs, Signals & Markings',
+    question: 'What does a wide solid WHITE line painted across your lane at an intersection indicate?',
+    options: [
+      'The start of a passing zone',
+      'The stop line — where you must bring your vehicle to a complete stop for a stop sign or red light',
+      'A bike lane boundary',
+      'The edge of the highway shoulder',
+    ],
+    correctAnswer: 1,
+    explanation: 'Stop behind the white stop line so you do not block the crosswalk or protrude into intersecting traffic.',
+    handbookRef: 'DL-7 Ch. 5: Pavement Markings',
+  },
+
+  // =========================================================================
+  // 2. RULES OF THE ROAD (34 questions)
+  // =========================================================================
+  {
+    id: 'rr1',
+    category: 'Rules of the Road',
+    question: 'Under Texas\'s "Move Over, Slow Down" law, when approaching a stopped police, fire, EMS, tow truck, TxDOT, utility, or waste vehicle with flashing lights on a multi-lane road, you must:',
+    options: [
+      'Continue at the posted speed limit in your current lane',
+      'Vacate the lane closest to the stopped vehicle, OR slow down to 20 mph below the posted limit (or 5 mph if the limit is 25 mph or less)',
+      'Stop completely in the travel lane until the lights turn off',
+      'Honk twice and slow down by 5 mph',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas Transportation Code § 545.157 requires you to move over a full lane if safe, OR slow down 20 mph below the speed limit (or to 5 mph if the limit is 25 mph or less).',
+    handbookRef: 'DL-7 Ch. 4: Move Over / Slow Down',
+  },
+  {
+    id: 'rr2',
+    category: 'Rules of the Road',
+    question: 'When approaching a school bus with alternating flashing red lights and an extended stop arm on a two-lane undivided road, you must:',
+    options: [
+      'Stop ONLY if you are driving behind the bus',
+      'Slow to 10 mph and pass carefully if you are going the opposite way',
+      'Come to a complete stop regardless of your direction of travel until the bus moves, the driver signals you, or the red lights stop flashing',
+      'Stop only if you actually see children crossing the street',
+    ],
+    correctAnswer: 2,
+    explanation: 'On an undivided roadway (including a road with only a painted center turn lane), traffic in BOTH directions must stop for a school bus with flashing red lights.',
+    handbookRef: 'DL-7 Ch. 4: School Buses',
+  },
+  {
+    id: 'rr3',
+    category: 'Rules of the Road',
+    question: 'When are you NOT required to stop for a school bus with flashing red lights traveling in the opposite direction?',
+    options: [
+      'When there is a painted center two-way left-turn lane between you and the bus',
+      'When you are on a separate roadway of a highway divided by an intervening space or physical barrier (such as a raised median or guardrail)',
+      'When you are driving faster than 45 mph',
+      'When it is after 4:00 p.m.',
+    ],
+    correctAnswer: 1,
+    explanation: 'Opposing traffic does not have to stop ONLY if separated by a physical barrier or unpaved/intervening median. A painted left-turn lane does NOT count as a physical divider!',
+    handbookRef: 'DL-7 Ch. 4: School Buses',
+  },
+  {
+    id: 'rr4',
+    category: 'Rules of the Road',
+    question: 'How close to a fire hydrant is it illegal to park in Texas?',
+    options: [
+      'Within 10 feet',
+      'Within 15 feet',
+      'Within 25 feet',
+      'Within 50 feet',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas law prohibits parking within 15 feet of a fire hydrant so firefighters have unobstructed access.',
+    handbookRef: 'DL-7 Ch. 7: Parking Rules',
+  },
+  {
+    id: 'rr5',
+    category: 'Rules of the Road',
+    question: 'How close to a crosswalk at an intersection is parking prohibited in Texas?',
+    options: [
+      'Within 10 feet',
+      'Within 15 feet',
+      'Within 20 feet',
+      'Within 40 feet',
+    ],
+    correctAnswer: 2,
+    explanation: 'You may NOT park within 20 feet of a crosswalk at an intersection so drivers can see crossing pedestrians clearly.',
+    handbookRef: 'DL-7 Ch. 7: Parking Rules',
+  },
+  {
+    id: 'rr6',
+    category: 'Rules of the Road',
+    question: 'You must NOT park within how many feet of a flashing signal, stop sign, yield sign, or traffic control signal located at the side of a roadway?',
+    options: [
+      '15 feet',
+      '20 feet',
+      '30 feet',
+      '50 feet',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas law prohibits parking within 30 feet of a stop sign, yield sign, flashing signal, or traffic light so approaching drivers can see the control clearly.',
+    handbookRef: 'DL-7 Ch. 7: Parking Rules',
+  },
+  {
+    id: 'rr7',
+    category: 'Rules of the Road',
+    question: 'You must NOT park within how many feet of the nearest rail of a railroad crossing?',
+    options: [
+      '15 feet',
+      '25 feet',
+      '30 feet',
+      '50 feet',
+    ],
+    correctAnswer: 3,
+    explanation: 'Remember the Texas parking distances: 15 ft (fire hydrant), 20 ft (crosswalk), 30 ft (stop/yield/signal), and 50 ft (railroad crossing).',
+    handbookRef: 'DL-7 Ch. 7: Parking Rules',
+  },
+  {
+    id: 'rr8',
+    category: 'Rules of the Road',
+    question: 'When parallel parking on a level Texas street, your right wheels must be within how many inches of the curb?',
+    options: [
+      '6 inches',
+      '12 inches',
+      '18 inches',
+      '24 inches',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas law requires your vehicle to be parallel and within 18 inches of the curb (also a key requirement on the DPS driving road test!).',
+    handbookRef: 'DL-7 Ch. 7: Parallel Parking',
+  },
+  {
+    id: 'rr9',
+    category: 'Rules of the Road',
+    question: 'When parking UPHILL on a street WITH a curb, which way should you turn your front wheels?',
+    options: [
+      'Toward the curb (to the right)',
+      'Away from the curb (to the left) so the back of the front tire rests gently against the curb',
+      'Keep them straight ahead',
+      'It does not matter if the car is in Park',
+    ],
+    correctAnswer: 1,
+    explanation: 'Remember "Up, Up, and Away!" When parked uphill WITH a curb, turn wheels LEFT (away from the curb). For downhill (with or without a curb) or uphill WITHOUT a curb, turn wheels RIGHT (toward the edge).',
+    handbookRef: 'DL-7 Ch. 7: Hill Parking',
+  },
+  {
+    id: 'rr10',
+    category: 'Rules of the Road',
+    question: 'When parking DOWNHILL (with or without a curb), which way should you turn your front wheels?',
+    options: [
+      'To the right (toward the curb or right edge of the road)',
+      'To the left (away from the curb)',
+      'Straight ahead',
+      'Either direction as long as the parking brake is set',
+    ],
+    correctAnswer: 0,
+    explanation: 'Facing downhill, always turn your wheels to the RIGHT so if your brakes fail, the vehicle rolls into the curb or off the roadway instead of into traffic.',
+    handbookRef: 'DL-7 Ch. 7: Hill Parking',
+  },
+  {
+    id: 'rr11',
+    category: 'Rules of the Road',
+    question: 'What are the minimum liability insurance (financial responsibility) limits required in Texas ("30/60/25")?',
+    options: [
+      '$15,000 bodily injury per person / $30,000 per crash / $10,000 property damage',
+      '$30,000 bodily injury per person / $60,000 per crash / $25,000 property damage',
+      '$50,000 bodily injury per person / $100,000 per crash / $50,000 property damage',
+      '$25,000 bodily injury per person / $50,000 per crash / $25,000 property damage',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas requires minimum 30/60/25 liability coverage: $30,000 per injured person, $60,000 total bodily injury per crash, and $25,000 for property damage.',
+    handbookRef: 'DL-7 Ch. 3: Financial Responsibility',
+  },
+  {
+    id: 'rr12',
+    category: 'Rules of the Road',
+    question: 'What is the fine for a FIRST conviction of driving without required auto liability insurance in Texas?',
+    options: [
+      '$50 to $100',
+      '$175 to $350',
+      '$500 to $1,000',
+      'No fine — only a written warning',
+    ],
+    correctAnswer: 1,
+    explanation: 'A first conviction for no proof of financial responsibility carries a fine of $175–$350. Subsequent offenses bring $350–$1,000 fines plus potential license/registration suspension.',
+    handbookRef: 'DL-7 Ch. 3: Financial Responsibility',
+  },
+  {
+    id: 'rr13',
+    category: 'Rules of the Road',
+    question: 'Under Texas seat belt law, who must wear a safety belt inside a passenger vehicle?',
+    options: [
+      'Only the driver and front-seat passengers',
+      'Only drivers under 21 and children under 12',
+      'The driver AND all passengers in BOTH front and back seats',
+      'Only front-seat occupants on highways over 55 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas law requires EVERY person in a passenger vehicle—both front and back seats—to wear a safety belt.',
+    handbookRef: 'DL-7 Ch. 3: Safety Belts',
+  },
+  {
+    id: 'rr14',
+    category: 'Rules of the Road',
+    question: 'In Texas, children must be secured in a child passenger safety seat system if they are:',
+    options: [
+      'Under 6 years old, unless taller than 4 feet 2 inches',
+      'Under 8 years old, unless they are taller than 4 feet 9 inches',
+      'Under 10 years old, regardless of height',
+      'Under 5 years old, unless seated in the back seat',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas law requires children younger than 8 years old to ride in an appropriate child safety or booster seat UNLESS they are taller than 4 feet 9 inches.',
+    handbookRef: 'DL-7 Ch. 3: Child Safety Seats',
+  },
+  {
+    id: 'rr15',
+    category: 'Rules of the Road',
+    question: 'At an uncontrolled intersection (no signs or signals), two vehicles arrive at the same time from perpendicular roads. Who has the right-of-way?',
+    options: [
+      'The larger vehicle',
+      'The vehicle on the left',
+      'The vehicle on the right',
+      'The vehicle traveling faster',
+    ],
+    correctAnswer: 2,
+    explanation: 'When two vehicles reach an uncontrolled intersection (or a 4-way stop) at the same time, the driver on the LEFT must yield to the vehicle on the RIGHT.',
+    handbookRef: 'DL-7 Ch. 4: Right-of-Way',
+  },
+  {
+    id: 'rr16',
+    category: 'Rules of the Road',
+    question: 'At a four-way stop, if another vehicle arrived and came to a complete stop BEFORE you did, who goes first?',
+    options: [
+      'The vehicle that arrived and stopped first',
+      'Always the vehicle on the right, regardless of who arrived first',
+      'The vehicle going straight ahead',
+      'Whoever enters the intersection first',
+    ],
+    correctAnswer: 0,
+    explanation: 'At a 4-way stop, first to stop is first to go. The "yield to the right" rule breaks a tie when two vehicles arrive at the exact same time.',
+    handbookRef: 'DL-7 Ch. 4: Right-of-Way',
+  },
+  {
+    id: 'rr17',
+    category: 'Rules of the Road',
+    question: 'You are on a dead-end road approaching a T-intersection where your road ends at a through street. Who must yield?',
+    options: [
+      'Traffic on the through street',
+      'You — traffic on the terminating (dead-end) road must yield to all through traffic',
+      'Whoever is turning right',
+      'The vehicle traveling slower',
+    ],
+    correctAnswer: 1,
+    explanation: 'Drivers on a roadway that terminates at a T-intersection must yield right-of-way to vehicles traveling on the continuing through road.',
+    handbookRef: 'DL-7 Ch. 4: Right-of-Way',
+  },
+  {
+    id: 'rr18',
+    category: 'Rules of the Road',
+    question: 'When entering a roundabout (traffic circle), which traffic has the right-of-way?',
+    options: [
+      'Vehicles entering from the right',
+      'Vehicles already circulating inside the roundabout',
+      'Vehicles entering from the largest road',
+      'Vehicles signaling a left turn',
+    ],
+    correctAnswer: 1,
+    explanation: 'Always slow down, yield to pedestrians and vehicles ALREADY inside the roundabout, and travel counterclockwise.',
+    handbookRef: 'DL-7 Ch. 6: Roundabouts',
+  },
+  {
+    id: 'rr19',
+    category: 'Rules of the Road',
+    question: 'When turning left at a green light (without a green arrow), you must:',
+    options: [
+      'Turn immediately before oncoming traffic starts moving',
+      'Yield to all oncoming traffic going straight or turning right, plus pedestrians in the crosswalk',
+      'Honk so oncoming drivers know you are turning',
+      'Stop in the crosswalk and wait for the light to turn red',
+    ],
+    correctAnswer: 1,
+    explanation: 'A solid green light permits a left turn ONLY after yielding to oncoming vehicles close enough to be a hazard and pedestrians in the crosswalk.',
+    handbookRef: 'DL-7 Ch. 4: Right-of-Way',
+  },
+  {
+    id: 'rr20',
+    category: 'Rules of the Road',
+    question: 'When an emergency vehicle (ambulance, fire truck, or police car) with flashing lights and siren approaches from ANY direction, you must:',
+    options: [
+      'Speed up to stay ahead of it',
+      'Stop immediately right where you are in the middle of the intersection',
+      'Pull as close as safely possible to the right edge of the roadway, clear of intersections, and stop until it passes',
+      'Move into the left lane and slow to 20 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'Pull safely to the right edge of the road (never stop inside an intersection) and remain stopped until the emergency vehicle has passed.',
+    handbookRef: 'DL-7 Ch. 4: Emergency Vehicles',
+  },
+  {
+    id: 'rr21',
+    category: 'Rules of the Road',
+    question: 'When turning RIGHT on a solid red light in Texas, you must:',
+    options: [
+      'Slow down to 5 mph and roll through if clear',
+      'Come to a complete stop, yield to oncoming traffic and pedestrians, and turn only if no sign prohibits "No Turn on Red"',
+      'Never turn right on red in Texas',
+      'Wait for a green arrow before turning right',
+    ],
+    correctAnswer: 1,
+    explanation: 'Right turns on red are legal in Texas unless posted otherwise, but ONLY after a complete stop and yielding to all traffic and pedestrians.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'rr22',
+    category: 'Rules of the Road',
+    question: 'When is it legal to turn LEFT on a solid red light in Texas?',
+    options: [
+      'Never under any circumstances',
+      'From a two-way street onto a one-way street',
+      'From a one-way street onto another one-way street, after stopping completely and yielding (unless prohibited by a sign)',
+      'Whenever no oncoming traffic is visible',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas allows a left turn on red ONLY from a one-way street onto another one-way street after a full stop and yielding, provided no sign forbids it.',
+    handbookRef: 'DL-7 Ch. 5: Traffic Signals',
+  },
+  {
+    id: 'rr23',
+    category: 'Rules of the Road',
+    question: 'You must NOT cross the center line to pass another vehicle within how many feet of an intersection, railroad crossing, bridge, viaduct, or tunnel?',
+    options: [
+      '50 feet',
+      '100 feet',
+      '200 feet',
+      '500 feet',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas law prohibits driving on the left side of the roadway to pass within 100 feet of an intersection, railroad crossing, bridge, viaduct, or tunnel.',
+    handbookRef: 'DL-7 Ch. 6: Passing Rules',
+  },
+  {
+    id: 'rr24',
+    category: 'Rules of the Road',
+    question: 'On a two-lane roadway, when is it legal to pass another vehicle on the RIGHT?',
+    options: [
+      'Whenever the vehicle ahead is driving below the speed limit',
+      'When the vehicle ahead is making or about to make a left turn, and there is enough paved roadway to pass safely without leaving the pavement',
+      'Whenever you are in a hurry',
+      'It is never legal to pass on the right under any condition',
+    ],
+    correctAnswer: 1,
+    explanation: 'You may pass on the right when the vehicle ahead is turning left (if enough pavement exists safely) or on a one-way/multi-lane road with two or more lanes in your direction.',
+    handbookRef: 'DL-7 Ch. 6: Passing Rules',
+  },
+  {
+    id: 'rr25',
+    category: 'Rules of the Road',
+    question: 'Under Texas law, when are you legally required to turn on your headlights?',
+    options: [
+      'Only after it becomes completely dark',
+      'From 30 minutes after sunset until 30 minutes before sunrise, AND anytime visibility is less than 1,000 feet',
+      'From 1 hour after sunset until 1 hour before sunrise',
+      'Only when driving outside city limits at night',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas requires headlights from one-half hour after sunset to one-half hour before sunrise, and whenever rain, fog, dust, or other conditions prevent seeing persons/vehicles 1,000 feet ahead.',
+    handbookRef: 'DL-7 Ch. 9: Night & Weather Driving',
+  },
+  {
+    id: 'rr26',
+    category: 'Rules of the Road',
+    question: 'What must you do when you see a pedestrian crossing the street carrying a white cane (or white cane with a red tip) or using a guide dog?',
+    options: [
+      'Honk lightly so they know your car is approaching',
+      'Always yield the right-of-way and take every precaution to avoid injury — they are blind or visually impaired',
+      'Yield only if they are inside a painted crosswalk',
+      'Slow to 15 mph and drive around them carefully',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas\'s White Cane Law gives blind or visually impaired pedestrians absolute right-of-way. Stop and wait without startling them with your horn.',
+    handbookRef: 'DL-7 Ch. 4: Pedestrians',
+  },
+  {
+    id: 'rr27',
+    category: 'Rules of the Road',
+    question: 'In Texas, bicyclists riding on public roadways:',
+    options: [
+      'Must always ride facing oncoming traffic',
+      'Have the same rights and responsibilities as drivers of motor vehicles',
+      'Are prohibited from using traffic lanes',
+      'Do not have to obey stop signs or red lights',
+    ],
+    correctAnswer: 1,
+    explanation: 'Under Texas law, a bicycle is a vehicle—bicyclists ride WITH traffic and share the same rights and duties as motorists.',
+    handbookRef: 'DL-7 Ch. 8: Sharing the Road',
+  },
+  {
+    id: 'rr28',
+    category: 'Rules of the Road',
+    question: 'When encountering a funeral procession escorted by law enforcement or with vehicles displaying headlights/flashing lights, you should:',
+    options: [
+      'Cut between the vehicles so you do not miss the green light',
+      'Yield the right-of-way and never cut through or interrupt the procession',
+      'Pass the procession on the shoulder',
+      'Honk to ask the escort to let you merge',
+    ],
+    correctAnswer: 1,
+    explanation: 'Out of safety and law/courtesy, always yield to a funeral procession and never cut into the line of vehicles.',
+    handbookRef: 'DL-7 Ch. 4: Right-of-Way',
+  },
+  {
+    id: 'rr29',
+    category: 'Rules of the Road',
+    question: 'If you are involved in a crash in Texas that causes injury, death, or makes a vehicle undrivable (or property damage of $1,000+), what must you do?',
+    options: [
+      'Exchange phone numbers and leave the scene',
+      'Stop immediately, render reasonable aid, move vehicles out of traffic if safe/minor, exchange information, and notify law enforcement immediately',
+      'Wait 48 hours before contacting police',
+      'Leave your car in the travel lane until your insurance adjuster arrives',
+    ],
+    correctAnswer: 1,
+    explanation: 'Stop immediately, assist anyone injured, notify law enforcement right away, and exchange license, registration, and insurance info. Never flee a crash scene.',
+    handbookRef: 'DL-7 Ch. 11: Crash Procedures',
+  },
+  {
+    id: 'rr30',
+    category: 'Rules of the Road',
+    question: 'If you accidentally hit an unattended parked car and cannot locate the owner, Texas law requires you to:',
+    options: [
+      'Drive away if the damage looks minor',
+      'Leave a written note in a conspicuous, secure place with your name, address, and explanation of the crash',
+      'Wait 5 minutes and then leave without leaving contact info',
+      'Call your insurance only if the damage exceeds $2,000',
+    ],
+    correctAnswer: 1,
+    explanation: 'Leaving the scene without leaving your name and address in a visible, secure spot on the damaged vehicle is illegal (hit-and-run).',
+    handbookRef: 'DL-7 Ch. 11: Crash Procedures',
+  },
+  {
+    id: 'rr31',
+    category: 'Rules of the Road',
+    question: 'When making a RIGHT turn from a two-way street onto another two-way street, which lane should you turn from and into?',
+    options: [
+      'From the right lane into the left lane',
+      'From the lane closest to the right curb into the right-most lane of the new street',
+      'From any lane as long as you signal',
+      'Swing wide into the left lane first, then turn right',
+    ],
+    correctAnswer: 1,
+    explanation: 'Make right turns close to the right curb—starting in the far-right lane and finishing in the right-most lane of the street you enter.',
+    handbookRef: 'DL-7 Ch. 6: Turning',
+  },
+  {
+    id: 'rr32',
+    category: 'Rules of the Road',
+    question: 'When making a LEFT turn from a two-way street onto a one-way street, which lane should you turn into?',
+    options: [
+      'The far-right lane of the one-way street',
+      'The center lane of the one-way street',
+      'The left-most lane of the one-way street (closest to the left curb)',
+      'Any open lane',
+    ],
+    correctAnswer: 2,
+    explanation: 'Begin your left turn near the center line of the two-way street and enter the nearest legal lane—the left-most lane of the one-way street.',
+    handbookRef: 'DL-7 Ch. 6: Turning',
+  },
+  {
+    id: 'rr33',
+    category: 'Rules of the Road',
+    question: 'Regarding Texas vehicle inspections (effective January 1, 2025 under HB 3297), what is TRUE for non-commercial passenger vehicles?',
+    options: [
+      'All Texas vehicles still require an annual safety inspection sticker',
+      'Annual safety inspections were eliminated for non-commercial vehicles, though emissions testing is still required in designated Texas counties (e.g., DFW, Houston, Austin, El Paso, San Antonio areas)',
+      'Vehicle registration is no longer required in Texas',
+      'Emissions inspections were eliminated statewide',
+    ],
+    correctAnswer: 1,
+    explanation: 'Starting Jan 1, 2025, Texas eliminated the annual safety inspection for non-commercial vehicles (replaced by a registration fee), while emissions testing remains required in designated urban counties.',
+    handbookRef: 'Texas HB 3297 / TxDMV Registration',
+  },
+  {
+    id: 'rr34',
+    category: 'Rules of the Road',
+    question: 'Which of the following is true about texting while driving in Texas?',
+    options: [
+      'It is only illegal in school zones',
+      'It is illegal statewide for ALL drivers of every age to read, write, or send electronic messages while driving',
+      'It is legal for adults 21 and older on interstate highways',
+      'It is legal if you hold the phone above the steering wheel',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texting while driving is illegal across Texas for ALL drivers—and for drivers under 18 or with a learner license, ALL phone use (even hands-free) is prohibited!',
+    handbookRef: 'DL-7 Ch. 4: Distracted Driving',
+  },
+
+  // =========================================================================
+  // 3. TEXAS TEEN GDL & LICENSING (20 questions)
+  // =========================================================================
+  {
+    id: 'gdl1',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What is the minimum age to apply for a Texas Learner License (instruction permit)?',
+    options: [
+      '14 years old',
+      '15 years old',
+      '16 years old',
+      '17 years old',
+    ],
+    correctAnswer: 1,
+    explanation: 'In Texas, you can begin classroom driver education at 14, but you must be at least 15 years old to receive a Learner License.',
+    handbookRef: 'DL-7 Ch. 1: Teen Learner License',
+  },
+  {
+    id: 'gdl2',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'Who MUST sit in the front passenger seat whenever a teen with a Texas Learner License is driving?',
+    options: [
+      'Any licensed driver aged 18 or older',
+      'A licensed adult aged 21 or older who has at least 1 year of driving experience',
+      'Only a certified commercial driving instructor',
+      'Any sibling with a provisional license',
+    ],
+    correctAnswer: 1,
+    explanation: 'Phase 1 GDL requires a licensed adult at least 21 years old with at least 1 year of driving experience sitting in the front seat beside the learner.',
+    handbookRef: 'DL-7 Ch. 1: GDL Phase 1',
+  },
+  {
+    id: 'gdl3',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What is the Texas law on wireless communication devices (cell phones) for drivers under 18 and ALL Learner License holders?',
+    options: [
+      'Hands-free Bluetooth calls are allowed, but texting is banned',
+      'Phone use is allowed only during daytime hours',
+      'ALL wireless device use — including hands-free calls — is prohibited while driving, except in an emergency',
+      'Phone use is allowed if a parent is in the passenger seat',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas strictly prohibits drivers under 18 and all learner permit holders from using ANY wireless communication device—even hands-free—except in an emergency.',
+    handbookRef: 'DL-7 Ch. 1: GDL Restrictions',
+  },
+  {
+    id: 'gdl4',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'How long must a teen hold a valid Texas Learner License before applying for a Provisional Driver License (Phase 2)?',
+    options: [
+      '30 days',
+      '3 months',
+      'At least 6 months (or until turning 18)',
+      '1 full year',
+    ],
+    correctAnswer: 2,
+    explanation: 'Under Texas GDL Phase 1, teens must hold their valid learner license for at least 6 months before upgrading to a Provisional License at age 16+.',
+    handbookRef: 'DL-7 Ch. 1: GDL Phase 1',
+  },
+  {
+    id: 'gdl5',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'During Texas GDL Phase 2 (Provisional License, first 12 months), what is the nighttime driving curfew?',
+    options: [
+      '10:00 p.m. to 6:00 a.m.',
+      'Midnight (12:00 a.m.) to 5:00 a.m.',
+      '11:00 p.m. to 5:00 a.m.',
+      'There is no nighttime curfew in Texas',
+    ],
+    correctAnswer: 1,
+    explanation: 'Provisional license holders may NOT drive between midnight and 5:00 a.m. unless necessary for employment, a school-related activity, or a medical emergency.',
+    handbookRef: 'DL-7 Ch. 1: GDL Phase 2',
+  },
+  {
+    id: 'gdl6',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'During Texas GDL Phase 2 (Provisional License), how many passengers under age 21 who are NOT family members may ride in your vehicle?',
+    options: [
+      'Zero non-family passengers under 21',
+      'No more than ONE passenger under 21 who is not a family member',
+      'Up to TWO passengers under 21',
+      'As many passengers as there are seat belts',
+    ],
+    correctAnswer: 1,
+    explanation: 'Provisional license holders may carry at most ONE passenger under 21 who is not a family member during the 12-month GDL Phase 2 period.',
+    handbookRef: 'DL-7 Ch. 1: GDL Phase 2',
+  },
+  {
+    id: 'gdl7',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'How many total behind-the-wheel supervised practice hours (in addition to driver ed lessons) must a Texas teen complete before getting a Provisional License?',
+    options: [
+      '15 hours (including 5 at night)',
+      '30 hours (including at least 10 hours at night)',
+      '50 hours (including 20 at night)',
+      '10 hours total',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas requires 30 hours of behind-the-wheel practice supervised by a licensed adult 21+, with at least 10 of those hours driven at night.',
+    handbookRef: 'DL-7 Ch. 1: Behind-the-Wheel Log',
+  },
+  {
+    id: 'gdl8',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What is the Impact Texas Teen Drivers (ITTD) program, and when must it be completed?',
+    options: [
+      'An optional defensive driving discount class after getting your license',
+      'A mandatory free 2-hour distracted-driving video course that must be completed within 90 days BEFORE taking your driving skills road test',
+      'A classroom course required before applying for a learner permit at age 15',
+      'A written exam only for drivers who fail the permit test',
+    ],
+    correctAnswer: 1,
+    explanation: 'Every teen taking the Texas DPS road test must present an ITTD certificate dated within 90 days of the driving test—without it, DPS will turn you away!',
+    handbookRef: 'DL-7 Ch. 1: ITTD Requirement',
+  },
+  {
+    id: 'gdl9',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What school document must a teen under 18 bring to Texas DPS to get a Learner License or Provisional License?',
+    options: [
+      'A copy of their most recent report card',
+      'A Verification of Enrollment and Attendance (VOE) form (or high school diploma/GED) showing at least 90% attendance',
+      'A letter from a teacher',
+      'A school sports physical',
+    ],
+    correctAnswer: 1,
+    explanation: 'Teens under 18 must provide a signed VOE form verifying 90%+ school attendance (valid 30 days during the school year; valid all summer if issued in the last 2 weeks of spring semester).',
+    handbookRef: 'DL-7 Ch. 1: VOE Requirement',
+  },
+  {
+    id: 'gdl10',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'How many hours of classroom driver education must a teen complete before qualifying for a Texas Learner License under the concurrent method vs. block method?',
+    options: [
+      '2 hours concurrent or 10 hours block',
+      '6 hours concurrent or all 24 hours block',
+      '12 hours concurrent or 32 hours block',
+      'No classroom hours are needed for a learner license',
+    ],
+    correctAnswer: 1,
+    explanation: 'Under the concurrent method, teens can apply after the first 6 classroom hours (Module 1). Under the block method, all 24 classroom hours are completed first.',
+    handbookRef: 'DL-7 Ch. 1: Driver Education',
+  },
+  {
+    id: 'gdl11',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What score is required to pass the official Texas DPS Class C Knowledge Exam (permit test)?',
+    options: [
+      '60% (18 out of 30 questions)',
+      '70% (21 out of 30 questions)',
+      '80% (24 out of 30 questions)',
+      '90% (27 out of 30 questions)',
+    ],
+    correctAnswer: 1,
+    explanation: 'The Texas DPS Class C Knowledge Exam has 30 multiple-choice questions and requires a minimum score of 70% (at least 21 correct) to pass.',
+    handbookRef: 'DL-7 Ch. 1: Knowledge Exam',
+  },
+  {
+    id: 'gdl12',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'If you do not pass the Texas DPS knowledge exam on your first try, how many total attempts are allowed within 90 days on one application fee?',
+    options: [
+      '1 attempt only',
+      '2 attempts',
+      '3 attempts within 90 days',
+      'Unlimited attempts',
+    ],
+    correctAnswer: 2,
+    explanation: 'Applicants receive up to 3 attempts within 90 days under a single application fee before having to submit a new application and fee.',
+    handbookRef: 'DL-7 Ch. 1: Exam Attempts',
+  },
+  {
+    id: 'gdl13',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What is the minimum age to qualify for a Texas Provisional Driver License (independent driving with GDL restrictions)?',
+    options: [
+      '15 years old',
+      '15 and a half years old',
+      '16 years old (after holding a learner license for at least 6 months)',
+      '17 years old',
+    ],
+    correctAnswer: 2,
+    explanation: 'Teens must be at least 16, have held their learner license for 6+ months, finished driver ed + 30 practice hours + ITTD, and pass the road test.',
+    handbookRef: 'DL-7 Ch. 1: Provisional License',
+  },
+  {
+    id: 'gdl14',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'How does Texas visually distinguish a driver license held by someone under age 21?',
+    options: [
+      'It is printed in bright green',
+      'It is oriented VERTICALLY (portrait) and labeled "PROVISIONAL" (under 18) or "UNDER 21"',
+      'It has no photograph',
+      'It looks identical to an adult license',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas licenses for drivers under 21 are printed vertically so law enforcement and businesses can immediately identify minors.',
+    handbookRef: 'DL-7 Ch. 1: License Types',
+  },
+  {
+    id: 'gdl15',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'If you move to a new residential address or legally change your name, within how many days must you notify Texas DPS?',
+    options: [
+      '10 days',
+      '30 days',
+      '60 days',
+      'At your next renewal years later',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas law requires reporting any change of address or name to DPS within 30 days.',
+    handbookRef: 'DL-7 Ch. 1: Updating Your License',
+  },
+  {
+    id: 'gdl16',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What is a Class C Texas driver license authorized to operate?',
+    options: [
+      'Motorcycles only',
+      'A single passenger vehicle or combination with a GVWR under 26,001 lbs (standard cars, SUVs, pickup trucks)',
+      '18-wheeler commercial tractor-trailers',
+      'School buses carrying 30+ passengers',
+    ],
+    correctAnswer: 1,
+    explanation: 'A standard Class C license covers regular passenger vehicles, pickups, and SUVs under 26,001 lbs GVWR. Motorcycles require a Class M license.',
+    handbookRef: 'DL-7 Ch. 1: License Classes',
+  },
+  {
+    id: 'gdl17',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'Which of the following is an exception to the Texas Provisional License midnight–5:00 a.m. curfew?',
+    options: [
+      'Driving friends home from a movie',
+      'Driving for employment, a school-related activity, or a medical emergency',
+      'Driving on weekends only',
+      'Driving within 5 miles of home',
+    ],
+    correctAnswer: 1,
+    explanation: 'Phase 2 curfew exceptions apply ONLY when driving is necessary for work, an official school-related activity, or a medical emergency.',
+    handbookRef: 'DL-7 Ch. 1: GDL Phase 2',
+  },
+  {
+    id: 'gdl18',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'What documents must you carry inside the vehicle every time you drive in Texas?',
+    options: [
+      'Your birth certificate and vehicle title',
+      'Your valid driver license (or learner license) and proof of financial responsibility (auto insurance)',
+      'Your driver education workbook',
+      'Only your phone with a photo of your license',
+    ],
+    correctAnswer: 1,
+    explanation: 'You must carry your physical valid license/permit and current proof of liability insurance (paper or electronic insurance card) whenever operating a vehicle.',
+    handbookRef: 'DL-7 Ch. 1 & Ch. 3: Required Documents',
+  },
+  {
+    id: 'gdl19',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'On the Texas DPS Driving Skills Road Test (Form DL-60), what score do you need to pass, and what happens if you hit a cone or jump the curb during parallel parking?',
+    options: [
+      '60% to pass; hitting a cone is a 2-point deduction',
+      '70% or higher (30 or fewer points deducted); hitting a cone or mounting the curb is an AUTOMATIC failure',
+      '80% to pass; you get 3 tries if you hit a cone',
+      'Parallel parking is not graded in Texas',
+    ],
+    correctAnswer: 1,
+    explanation: 'The road test starts at 100 points and requires 70+ to pass. Hitting a cone/marker, jumping a curb, running a red light, or examiner intervention is an instant automatic fail.',
+    handbookRef: 'DL-7 Ch. 1 & Form DL-60: Road Test',
+  },
+  {
+    id: 'gdl20',
+    category: 'Texas Teen GDL & Licensing',
+    question: 'When can Texas DPS suspend or revoke a driver\'s license?',
+    options: [
+      'Only after a felony conviction',
+      'For DWI/DUI, refusing a BAC test, repeated moving violations (habitual violator), street racing, or failing to maintain insurance after a crash',
+      'Only for drivers under 18',
+      'Never on a first offense',
+    ],
+    correctAnswer: 1,
+    explanation: 'Driving is a privilege in Texas—licenses can be suspended for DWI/DUI, BAC refusal, reckless/street racing, habitual traffic convictions, or uninsured crashes.',
+    handbookRef: 'DL-7 Ch. 1: License Suspension',
+  },
+
+  // =========================================================================
+  // 4. SPEED LIMITS & DISTANCES (22 questions)
+  // =========================================================================
+  {
+    id: 'sd1',
+    category: 'Speed Limits & Distances',
+    question: 'Unless otherwise posted, what is the statutory speed limit in a Texas urban district (city/residential street)?',
+    options: [
+      '20 mph',
+      '25 mph',
+      '30 mph',
+      '35 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'In Texas, the default speed limit in an urban or residential district is 30 mph unless a different speed is posted.',
+    handbookRef: 'DL-7 Ch. 8: Texas Speed Limits',
+  },
+  {
+    id: 'sd2',
+    category: 'Speed Limits & Distances',
+    question: 'Unless otherwise posted, what is the maximum speed limit in a Texas alley or on a Texas beach?',
+    options: [
+      '10 mph',
+      '15 mph',
+      '20 mph',
+      '25 mph',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas statutory speed limits set BOTH alleys and public beaches at 15 mph unless posted otherwise.',
+    handbookRef: 'DL-7 Ch. 8: Texas Speed Limits',
+  },
+  {
+    id: 'sd3',
+    category: 'Speed Limits & Distances',
+    question: 'Unless otherwise posted, what is the default maximum speed limit on most numbered U.S. or Texas state highways outside an urban district?',
+    options: [
+      '55 mph',
+      '60 mph',
+      '70 mph',
+      '85 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'Outside urban districts, the standard default speed limit on numbered state and U.S. highways in Texas is 70 mph (interstates may be posted up to 75–85 mph in rural sections).',
+    handbookRef: 'DL-7 Ch. 8: Texas Speed Limits',
+  },
+  {
+    id: 'sd4',
+    category: 'Speed Limits & Distances',
+    question: 'What is the highest speed limit that can be posted on certain rural Texas toll roads / interstate corridors?',
+    options: [
+      '70 mph',
+      '75 mph',
+      '80 mph',
+      '85 mph (where specifically posted, such as SH 130)',
+    ],
+    correctAnswer: 3,
+    explanation: 'Rural Texas interstates commonly have 75–80 mph limits, and select corridors (like SH 130) are legally posted up to 85 mph—never exceed the posted sign.',
+    handbookRef: 'DL-7 Ch. 8: Texas Speed Limits',
+  },
+  {
+    id: 'sd5',
+    category: 'Speed Limits & Distances',
+    question: 'Unless otherwise posted, what is the speed limit on an unnumbered rural county road outside an urban district in Texas?',
+    options: [
+      '45 mph',
+      '55 mph',
+      '60 mph',
+      '70 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'Unnumbered rural highways/county roads outside an urban district have a default speed limit of 60 mph unless posted otherwise.',
+    handbookRef: 'DL-7 Ch. 8: Texas Speed Limits',
+  },
+  {
+    id: 'sd6',
+    category: 'Speed Limits & Distances',
+    question: 'What is the typical posted speed limit in an active Texas school zone when lights are flashing or during posted hours?',
+    options: [
+      '10 mph',
+      '20 mph',
+      '30 mph',
+      '35 mph',
+    ],
+    correctAnswer: 1,
+    explanation: 'Active Texas school zones typically drop the speed limit to 20 mph—and cell phone use in a school zone is illegal for ALL drivers.',
+    handbookRef: 'DL-7 Ch. 8: School Zones',
+  },
+  {
+    id: 'sd7',
+    category: 'Speed Limits & Distances',
+    question: 'You enter a school zone with flashing yellow lights, but you do not see any children outside. What must you do?',
+    options: [
+      'Drive the normal street speed limit since no children are visible',
+      'Obey the posted school-zone speed limit anyway',
+      'Slow down by only 5 mph',
+      'Honk before proceeding at 30 mph',
+    ],
+    correctAnswer: 1,
+    explanation: 'Whenever school zone lights are flashing (or posted hours are active), the reduced speed limit is strictly enforced whether or not you see children.',
+    handbookRef: 'DL-7 Ch. 8: School Zones',
+  },
+  {
+    id: 'sd8',
+    category: 'Speed Limits & Distances',
+    question: 'What is the maximum speed limit for a school bus traveling on a Texas interstate or U.S. highway (assuming it passed inspection)?',
+    options: [
+      '50 mph',
+      '55 mph',
+      '60 mph',
+      '70 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas limits school buses to 60 mph on numbered U.S./state/interstate highways (and 50 mph on unnumbered rural roads).',
+    handbookRef: 'DL-7 Ch. 8: Special Speed Limits',
+  },
+  {
+    id: 'sd9',
+    category: 'Speed Limits & Distances',
+    question: 'According to the Texas Driver Handbook, what minimum following distance should you keep behind another vehicle under ideal conditions at speeds under 30 mph vs. highway speeds?',
+    options: [
+      '1 second at all speeds',
+      'At least 2 seconds at lower speeds (under 30 mph) and at least 4 seconds at highway speeds or in bad weather',
+      'Half a car length per 10 mph',
+      'Exactly 10 feet',
+    ],
+    correctAnswer: 1,
+    explanation: 'The Texas Driver Handbook (DL-7) teaches a minimum 2-second following rule at speeds under 30 mph, expanding to at least 4 seconds at highway speeds, at night, or in rain/fog.',
+    handbookRef: 'DL-7 Ch. 9: Following Distance',
+  },
+  {
+    id: 'sd10',
+    category: 'Speed Limits & Distances',
+    question: 'How far BEFORE making a turn must you continuously activate your turn signal in Texas?',
+    options: [
+      'At least 25 feet',
+      'At least 50 feet',
+      'At least 100 feet',
+      'At least 300 feet',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas law requires signaling continuously for at least the last 100 feet before turning so nearby drivers and pedestrians can anticipate your move.',
+    handbookRef: 'DL-7 Ch. 6: Signaling',
+  },
+  {
+    id: 'sd11',
+    category: 'Speed Limits & Distances',
+    question: 'At night, you must dim your high-beam headlights when within how many feet of an ONCOMING vehicle?',
+    options: [
+      '100 feet',
+      '300 feet',
+      '500 feet',
+      '1,000 feet',
+    ],
+    correctAnswer: 2,
+    explanation: 'Dim high beams within 500 feet of an oncoming vehicle so you do not blind the other driver.',
+    handbookRef: 'DL-7 Ch. 9: Night Driving',
+  },
+  {
+    id: 'sd12',
+    category: 'Speed Limits & Distances',
+    question: 'At night, you must dim your high-beam headlights when FOLLOWING behind another vehicle within how many feet?',
+    options: [
+      '100 feet',
+      '300 feet',
+      '500 feet',
+      '750 feet',
+    ],
+    correctAnswer: 1,
+    explanation: 'Remember the Texas headlight dimming pair: 500 feet for oncoming traffic, 300 feet when following another vehicle (so glare doesn\'t reflect in their mirrors).',
+    handbookRef: 'DL-7 Ch. 9: Night Driving',
+  },
+  {
+    id: 'sd13',
+    category: 'Speed Limits & Distances',
+    question: 'When a train is approaching or railroad crossing lights/gates are activated, within what distance from the nearest rail must you stop?',
+    options: [
+      'Within 5 to 10 feet',
+      'Between 15 and 50 feet from the nearest rail',
+      'Between 50 and 100 feet',
+      'At least 100 feet away',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas law requires stopping not closer than 15 feet and not farther than 50 feet from the nearest railroad track.',
+    handbookRef: 'DL-7 Ch. 4: Railroad Crossings',
+  },
+  {
+    id: 'sd14',
+    category: 'Speed Limits & Distances',
+    question: 'How far behind a fire truck responding to a fire alarm must you stay in Texas?',
+    options: [
+      'At least 100 feet',
+      'At least 300 feet',
+      'At least 500 feet (and never park within the same block where fire apparatus has stopped)',
+      'At least 1,000 feet',
+    ],
+    correctAnswer: 2,
+    explanation: 'Texas law forbids following within 500 feet of a fire vehicle responding to an alarm or parking in the same block where firefighters are working.',
+    handbookRef: 'DL-7 Ch. 4: Emergency Vehicles',
+  },
+  {
+    id: 'sd15',
+    category: 'Speed Limits & Distances',
+    question: 'If you cannot safely move over a lane for a stopped emergency/TxDOT vehicle on a road with a 65 mph speed limit, what speed must you slow down to?',
+    options: [
+      '55 mph (10 mph below limit)',
+      '45 mph (20 mph below the posted limit)',
+      '25 mph',
+      'Stop completely',
+    ],
+    correctAnswer: 1,
+    explanation: 'Under the Texas Move Over, Slow Down law, if you cannot vacate the adjacent lane, you must drop your speed 20 mph below the posted limit (65 − 20 = 45 mph).',
+    handbookRef: 'DL-7 Ch. 4: Move Over / Slow Down',
+  },
+  {
+    id: 'sd16',
+    category: 'Speed Limits & Distances',
+    question: 'Under the Texas Move Over, Slow Down law, if the posted speed limit is 25 mph or less and you cannot move over a lane, what speed must you slow to?',
+    options: [
+      '15 mph',
+      '10 mph',
+      '5 mph',
+      '20 mph',
+    ],
+    correctAnswer: 2,
+    explanation: 'On roads posted at 25 mph or less, slowing down means dropping to 5 mph when passing a stopped emergency, tow, TxDOT, utility, or waste vehicle.',
+    handbookRef: 'DL-7 Ch. 4: Move Over / Slow Down',
+  },
+  {
+    id: 'sd17',
+    category: 'Speed Limits & Distances',
+    question: 'When passing a bicyclist on a Texas road, what minimum safe clearance should you give (and more if moving over a lane)?',
+    options: [
+      '1 foot',
+      '2 feet',
+      'At least 3 feet (6 feet for commercial trucks) — or change lanes completely when possible',
+      '10 inches',
+    ],
+    correctAnswer: 2,
+    explanation: 'Give bicyclists at least 3 feet of safe passing clearance (many Texas cities enforce a 3-ft / 6-ft vulnerable road user ordinance), and move into the adjacent lane when safe.',
+    handbookRef: 'DL-7 Ch. 8: Sharing the Road',
+  },
+  {
+    id: 'sd18',
+    category: 'Speed Limits & Distances',
+    question: 'Under Texas\'s Basic Speed Law, is it always legal to drive at the posted speed limit?',
+    options: [
+      'Yes — you can never be cited if you are at or below the posted number',
+      'No — you must drive at a speed reasonable and prudent for current weather, traffic, and road conditions',
+      'Yes, except in school zones',
+      'Only on interstate highways',
+    ],
+    correctAnswer: 1,
+    explanation: 'The posted limit is the MAXIMUM speed under IDEAL conditions. In heavy rain, fog, ice, or traffic, you are legally required to slow down to a safe speed.',
+    handbookRef: 'DL-7 Ch. 8: Basic Speed Law',
+  },
+  {
+    id: 'sd19',
+    category: 'Speed Limits & Distances',
+    question: 'How does doubling your vehicle\'s speed (for example, from 30 mph to 60 mph) affect your braking distance?',
+    options: [
+      'It stays about the same',
+      'It doubles (2×)',
+      'It roughly quadruples (4×)',
+      'It increases by only 25%',
+    ],
+    correctAnswer: 2,
+    explanation: 'Kinetic energy increases with the SQUARE of speed—doubling your speed takes about FOUR TIMES the braking distance to stop!',
+    handbookRef: 'DL-7 Ch. 8: Stopping Distance',
+  },
+  {
+    id: 'sd20',
+    category: 'Speed Limits & Distances',
+    question: 'Driving significantly slower than the normal flow of traffic in the left lane of a highway:',
+    options: [
+      'Is always the safest choice for new drivers',
+      'Can be dangerous and illegal — Texas law says "Left Lane for Passing Only" where posted, and slower traffic must keep right',
+      'Forces faster cars to slow down legally',
+      'Saves wear on the roadway',
+    ],
+    correctAnswer: 1,
+    explanation: 'Impeding traffic in the left lane causes tailgating, sudden lane changes, and crashes—and violates Texas "Left Lane for Passing Only" signs.',
+    handbookRef: 'DL-7 Ch. 8: Highway Lanes',
+  },
+  {
+    id: 'sd21',
+    category: 'Speed Limits & Distances',
+    question: 'When parallel parking, how long should the parking space ideally be?',
+    options: [
+      'The exact length of your vehicle',
+      'At least 1.5 times the length of your vehicle (about 5–6 feet longer than your car)',
+      'Three times the length of your vehicle',
+      'At least 2 feet longer than your car',
+    ],
+    correctAnswer: 1,
+    explanation: 'Choose a space roughly 1.5× your vehicle length so you can smoothly maneuver in and out without striking adjacent bumpers or cones.',
+    handbookRef: 'DL-7 Ch. 7: Parallel Parking',
+  },
+  {
+    id: 'sd22',
+    category: 'Speed Limits & Distances',
+    question: 'When passing another vehicle on a two-lane road, when is it safe to return to the right lane?',
+    options: [
+      'As soon as your front bumper passes their front bumper',
+      'When you can see BOTH headlights (the front) of the passed vehicle in your inside rearview mirror',
+      'Immediately after you blow your horn',
+      'When you are 5 feet ahead of them',
+    ],
+    correctAnswer: 1,
+    explanation: 'Wait until the entire front of the passed vehicle appears in your inside rearview mirror before signaling and smoothly returning right.',
+    handbookRef: 'DL-7 Ch. 6: Passing Safely',
+  },
+
+  // =========================================================================
+  // 5. SAFE DRIVING PRACTICES (28 questions)
+  // =========================================================================
+  {
+    id: 'sf1',
+    category: 'Safe Driving Practices',
+    question: 'When driving in heavy fog, rain, or a Texas dust storm, which headlights should you use?',
+    options: [
+      'High-beam headlights to shine farther ahead',
+      'Low-beam headlights (and reduce your speed)',
+      'Parking lights only',
+      'Hazard flashers with headlights off',
+    ],
+    correctAnswer: 1,
+    explanation: 'High beams reflect off fog, rain, and dust right back into your eyes. Always use LOW beams and slow down.',
+    handbookRef: 'DL-7 Ch. 9: Adverse Weather',
+  },
+  {
+    id: 'sf2',
+    category: 'Safe Driving Practices',
+    question: 'If an oncoming driver at night forgets to dim their high-beam headlights, where should you look to avoid being blinded?',
+    options: [
+      'Directly at their headlights to judge distance',
+      'Down and toward the white line on the right edge of your lane',
+      'Into your rearview mirror',
+      'Turn your own high beams on and stare straight ahead',
+    ],
+    correctAnswer: 1,
+    explanation: 'Glance down and toward the right edge line of your lane to keep your vehicle centered while protecting your night vision from glare.',
+    handbookRef: 'DL-7 Ch. 9: Night Driving',
+  },
+  {
+    id: 'sf3',
+    category: 'Safe Driving Practices',
+    question: 'If your vehicle\'s rear wheels begin to skid on a wet or icy road, what should you do?',
+    options: [
+      'Slam hard on the brake pedal immediately',
+      'Take your foot off the accelerator, avoid slamming the brakes, and steer smoothly in the direction you want the front of the car to go (into the skid)',
+      'Press the gas pedal harder to gain traction',
+      'Turn the steering wheel sharply in the opposite direction of the skid',
+    ],
+    correctAnswer: 1,
+    explanation: 'Ease off the gas, stay off hard braking, and gently steer in the direction of the skid until your tires regain traction.',
+    handbookRef: 'DL-7 Ch. 9: Skids',
+  },
+  {
+    id: 'sf4',
+    category: 'Safe Driving Practices',
+    question: 'What is hydroplaning, and what should you do if it happens?',
+    options: [
+      'Brakes overheating; shift into reverse',
+      'Tires riding on top of a thin layer of water and losing contact with the road; ease off the gas and steer straight without braking hard',
+      'Steering wheel locking up; pull the parking brake',
+      'Wind pushing your car; speed up to stabilize',
+    ],
+    correctAnswer: 1,
+    explanation: 'Hydroplaning can begin at speeds as low as 35 mph in standing water. Ease off the accelerator, hold the wheel straight, and avoid sudden braking.',
+    handbookRef: 'DL-7 Ch. 9: Wet Roads',
+  },
+  {
+    id: 'sf5',
+    category: 'Safe Driving Practices',
+    question: 'If one of your tires suddenly blows out while driving at highway speed, what should you do FIRST?',
+    options: [
+      'Slam on the brakes immediately to stop as fast as possible',
+      'Grip the steering wheel firmly with both hands, keep the car straight, take your foot off the gas, and coast to a gradual stop off the road',
+      'Turn sharply onto the shoulder right away',
+      'Shift directly into Park',
+    ],
+    correctAnswer: 1,
+    explanation: 'Slamming the brakes during a blowout can cause a rollover or spin. Grip the wheel firmly, ease off the accelerator, let speed drop, then gently brake onto the shoulder.',
+    handbookRef: 'DL-7 Ch. 11: Driving Emergencies',
+  },
+  {
+    id: 'sf6',
+    category: 'Safe Driving Practices',
+    question: 'If your right wheels accidentally drop off the edge of the pavement onto a lower unpaved shoulder, what should you do?',
+    options: [
+      'Jerk the steering wheel hard to the left to get back on immediately',
+      'Slam on the brakes',
+      'Hold the wheel firmly, ease off the accelerator, slow down safely, and gently steer back onto the pavement once clear',
+      'Speed up to climb the pavement lip',
+    ],
+    correctAnswer: 2,
+    explanation: 'Jerking the wheel back onto pavement can sling your vehicle into oncoming traffic or flip it. Slow smoothly, keep straight, then ease gently back on.',
+    handbookRef: 'DL-7 Ch. 11: Driving Emergencies',
+  },
+  {
+    id: 'sf7',
+    category: 'Safe Driving Practices',
+    question: 'If your brakes suddenly fail while driving, what sequence of actions should you take?',
+    options: [
+      'Turn off the ignition key immediately so the wheel locks',
+      'Pump the brake pedal rapidly to build pressure, downshift to a lower gear, and apply the parking brake gradually while steering to a safe area',
+      'Shift into Reverse immediately',
+      'Honk and stay in your lane until you coast to a stop',
+    ],
+    correctAnswer: 1,
+    explanation: 'Pumping the pedal may restore hydraulic pressure; downshifting slows the car via engine braking; applying the parking brake smoothly avoids locking the rear wheels.',
+    handbookRef: 'DL-7 Ch. 11: Driving Emergencies',
+  },
+  {
+    id: 'sf8',
+    category: 'Safe Driving Practices',
+    question: 'If your accelerator (gas pedal) sticks while driving, you should:',
+    options: [
+      'Reach down with your hands while looking at the floor',
+      'Shift to Neutral (N), apply firm steady brakes, keep your eyes on the road, and steer safely to the shoulder',
+      'Turn the ignition completely to LOCK immediately',
+      'Pull the emergency brake while still in Drive',
+    ],
+    correctAnswer: 1,
+    explanation: 'Shifting to Neutral disconnects engine power from the wheels immediately without locking your steering wheel, letting you brake safely to the side.',
+    handbookRef: 'DL-7 Ch. 11: Driving Emergencies',
+  },
+  {
+    id: 'sf9',
+    category: 'Safe Driving Practices',
+    question: 'If you approach a flooded road or low-water crossing in Texas ("Turn Around, Don\'t Drown"), what should you do?',
+    options: [
+      'Drive through slowly in a pickup truck or SUV',
+      'Never drive around barricades or through water of unknown depth — turn around and find another route',
+      'Speed through quickly so water does not enter the exhaust',
+      'Follow the car directly ahead of you through the water',
+    ],
+    correctAnswer: 1,
+    explanation: 'Just 6 inches of moving water can stall a car and 12–18 inches can float most vehicles—including SUVs. Texas\'s #1 weather killer is flash flooding.',
+    handbookRef: 'DL-7 Ch. 9: Flood Safety',
+  },
+  {
+    id: 'sf10',
+    category: 'Safe Driving Practices',
+    question: 'If your vehicle plunges into deep water, what is the most critical immediate action to escape?',
+    options: [
+      'Call 911 and wait inside until water fills the cabin',
+      'Unbuckle your seat belt and roll down (or break) a side window IMMEDIATELY before electrical systems fail and water pressure blocks the doors',
+      'Try to push the windshield out with your feet',
+      'Wait until the vehicle hits the bottom before unbuckling',
+    ],
+    correctAnswer: 1,
+    explanation: 'Outside water pressure prevents car doors from opening, and power windows may only work for a short time—unbuckle and exit through the side window right away.',
+    handbookRef: 'DL-7 Ch. 11: Water Emergencies',
+  },
+  {
+    id: 'sf11',
+    category: 'Safe Driving Practices',
+    question: 'What are the large blind spots around commercial 18-wheeler trucks called?',
+    options: [
+      'Safe zones',
+      'No-Zones (directly in front, directly behind, and along both sides of the truck)',
+      'Passing lanes',
+      'Drafting pockets',
+    ],
+    correctAnswer: 1,
+    explanation: 'Stay out of a truck\'s No-Zones: if you cannot see the truck driver\'s face in their side mirrors, they CANNOT see you!',
+    handbookRef: 'DL-7 Ch. 8: Sharing the Road with Trucks',
+  },
+  {
+    id: 'sf12',
+    category: 'Safe Driving Practices',
+    question: 'Why should you NEVER squeeze between a large commercial truck and the right curb when the truck is signaling a right turn?',
+    options: [
+      'Trucks are legally allowed to drive on sidewalks',
+      'Large trucks must swing wide to the left first to clear the corner, creating a deadly crush zone on their right side',
+      'Trucks always stop halfway through right turns',
+      'Right turns by trucks are prohibited in cities',
+    ],
+    correctAnswer: 1,
+    explanation: 'A tractor-trailer swings left before turning right so its rear trailer clears the curb. Never pull up on the right side of a turning truck.',
+    handbookRef: 'DL-7 Ch. 8: Sharing the Road with Trucks',
+  },
+  {
+    id: 'sf13',
+    category: 'Safe Driving Practices',
+    question: 'Why should you avoid cutting closely in front of a large semi-truck after passing it?',
+    options: [
+      'Semi-trucks accelerate faster than passenger cars',
+      'Loaded trucks are much heavier and need significantly longer distance to stop than a passenger car',
+      'Truck drivers have a wider view directly beneath their bumper',
+      'It is only an issue on dirt roads',
+    ],
+    correctAnswer: 1,
+    explanation: 'A fully loaded 80,000-lb truck traveling at highway speed can take nearly the length of two football fields to come to a complete stop.',
+    handbookRef: 'DL-7 Ch. 8: Sharing the Road with Trucks',
+  },
+  {
+    id: 'sf14',
+    category: 'Safe Driving Practices',
+    question: 'When entering a Texas freeway via an entrance ramp and acceleration lane, you should:',
+    options: [
+      'Stop at the end of the ramp and wait for all lanes to clear',
+      'Accelerate in the entrance lane to match highway traffic speed, signal, check blind spots, yield to freeway traffic, and merge smoothly',
+      'Force freeway cars to brake because entering traffic has right-of-way',
+      'Cross the solid white gore area immediately',
+    ],
+    correctAnswer: 1,
+    explanation: 'Traffic already on the freeway has right-of-way. Use the acceleration lane to match highway speed so you can merge seamlessly into a gap.',
+    handbookRef: 'DL-7 Ch. 8: Freeway Driving',
+  },
+  {
+    id: 'sf15',
+    category: 'Safe Driving Practices',
+    question: 'When exiting a freeway, when should you begin slowing down?',
+    options: [
+      'Half a mile before the exit while still in the main highway lane',
+      'After moving into the deceleration (exit) lane',
+      'Only after reaching the bottom of the ramp',
+      'Brake hard right before swerving onto the ramp',
+    ],
+    correctAnswer: 1,
+    explanation: 'Keep pace with traffic until you enter the deceleration lane, then slow down smoothly to the posted exit-ramp advisory speed.',
+    handbookRef: 'DL-7 Ch. 8: Freeway Driving',
+  },
+  {
+    id: 'sf16',
+    category: 'Safe Driving Practices',
+    question: 'If you accidentally miss your freeway exit, what is the ONLY safe and legal thing to do?',
+    options: [
+      'Back up carefully along the freeway shoulder',
+      'Make a quick U-turn across the grassy median',
+      'Continue driving to the next exit and turn around safely there',
+      'Stop in the right lane and wait for a gap to cut across',
+    ],
+    correctAnswer: 2,
+    explanation: 'Backing up on a freeway or crossing a median is extremely dangerous and illegal—always proceed to the next exit.',
+    handbookRef: 'DL-7 Ch. 8: Freeway Driving',
+  },
+  {
+    id: 'sf17',
+    category: 'Safe Driving Practices',
+    question: 'Before changing lanes on a multi-lane road, what is the LAST check you should make right before steering into the next lane?',
+    options: [
+      'Check the speedometer',
+      'Glance quickly over your shoulder (head check) into your blind spot',
+      'Flash your headlights',
+      'Tap your brakes',
+    ],
+    correctAnswer: 1,
+    explanation: 'Mirrors always leave blind spots beside your rear fenders. Always do a quick over-the-shoulder blind-spot check right before moving over (and DPS road examiners grade this closely!).',
+    handbookRef: 'DL-7 Ch. 6: Changing Lanes',
+  },
+  {
+    id: 'sf18',
+    category: 'Safe Driving Practices',
+    question: 'Which hand-and-arm signal indicates a LEFT turn if your turn signals stop working?',
+    options: [
+      'Left arm extended straight out horizontally',
+      'Left arm bent upward at a 90-degree angle',
+      'Left arm bent downward at a 90-degree angle',
+      'Waving your left hand in a circle',
+    ],
+    correctAnswer: 0,
+    explanation: 'Texas hand signals (all with the LEFT arm): Straight out = Left turn; Bent UP = Right turn; Bent DOWN = Stop or slow down.',
+    handbookRef: 'DL-7 Ch. 6: Hand Signals',
+  },
+  {
+    id: 'sf19',
+    category: 'Safe Driving Practices',
+    question: 'Which hand-and-arm signal indicates a RIGHT turn?',
+    options: [
+      'Left arm extended straight out horizontally',
+      'Left arm bent UPWARD at the elbow',
+      'Left arm bent DOWNWARD at the elbow',
+      'Right arm held out the passenger window',
+    ],
+    correctAnswer: 1,
+    explanation: 'Left arm extended out and bent UPWARD at a 90° angle signals a right turn.',
+    handbookRef: 'DL-7 Ch. 6: Hand Signals',
+  },
+  {
+    id: 'sf20',
+    category: 'Safe Driving Practices',
+    question: 'Which hand-and-arm signal means you are slowing down or stopping?',
+    options: [
+      'Left arm extended straight out',
+      'Left arm bent upward',
+      'Left arm extended out and bent DOWNWARD with palm facing back',
+      'Both hands on top of the steering wheel',
+    ],
+    correctAnswer: 2,
+    explanation: 'Left arm angled DOWNWARD signals drivers behind you that you are slowing down or coming to a stop.',
+    handbookRef: 'DL-7 Ch. 6: Hand Signals',
+  },
+  {
+    id: 'sf21',
+    category: 'Safe Driving Practices',
+    question: 'If another driver is tailgating you closely, what is the safest response?',
+    options: [
+      'Tap your brakes ("brake check") to warn them',
+      'Speed up well over the speed limit to get away',
+      'Stay calm, increase space in front of you, and change lanes or gently slow to let them pass safely',
+      'Wave angrily out the window',
+    ],
+    correctAnswer: 2,
+    explanation: 'Never brake-check or engage a tailgater. Safely move over a lane (or slow gradually when safe to pass) and let them go ahead.',
+    handbookRef: 'DL-7 Ch. 9: Defensive Driving',
+  },
+  {
+    id: 'sf22',
+    category: 'Safe Driving Practices',
+    question: 'How should you respond if you encounter an aggressive driver displaying road rage?',
+    options: [
+      'Make direct eye contact and match their speed',
+      'Avoid eye contact, do not react or gesture back, give them plenty of room, and drive to a public/police location if followed',
+      'Pull over immediately and confront them',
+      'Block them from changing lanes',
+    ],
+    correctAnswer: 1,
+    explanation: 'De-escalate road rage by avoiding eye contact, refusing to retaliate, letting the aggressive driver pass, and never driving directly home if someone follows you.',
+    handbookRef: 'DL-7 Ch. 9: Road Rage',
+  },
+  {
+    id: 'sf23',
+    category: 'Safe Driving Practices',
+    question: 'How can you prevent "highway hypnosis" (zoning out) on long Texas highway trips?',
+    options: [
+      'Stare steadily at the white line directly ahead of your hood',
+      'Keep your eyes moving (scan mirrors and distant traffic), take regular rest breaks every 2 hours, and stop if drowsy',
+      'Set cruise control and close your eyes briefly on straight stretches',
+      'Keep the cabin very warm and dim the dashboard completely',
+    ],
+    correctAnswer: 1,
+    explanation: 'Actively scanning the road ahead, side mirrors, and instrument panel—plus taking breaks—keeps your brain alert on long drives.',
+    handbookRef: 'DL-7 Ch. 9: Fatigue & Alertness',
+  },
+  {
+    id: 'sf24',
+    category: 'Safe Driving Practices',
+    question: 'What is the proper way to watch behind your car while backing up (even if your vehicle has a backup camera)?',
+    options: [
+      'Stare ONLY at the dashboard backup camera screen',
+      'Check mirrors, turn your body/head to look directly over your right shoulder through the rear window, and back slowly',
+      'Open the driver door and lean out while reversing',
+      'Rely solely on the side mirrors',
+    ],
+    correctAnswer: 1,
+    explanation: 'Backup cameras have narrow blind spots on the sides. Turn and look directly through the rear window while scanning mirrors—required on the Texas road test too!',
+    handbookRef: 'DL-7 Ch. 7: Backing Safely',
+  },
+  {
+    id: 'sf25',
+    category: 'Safe Driving Practices',
+    question: 'Why is running a vehicle\'s engine inside a closed garage or sitting in an idling car with a leaky exhaust dangerous?',
+    options: [
+      'It drains the windshield washer fluid',
+      'Exhaust contains carbon monoxide (CO) — a colorless, odorless, deadly gas that can cause unconsciousness or death quickly',
+      'It only harms the car\'s catalytic converter',
+      'It causes the headlights to burn out',
+    ],
+    correctAnswer: 1,
+    explanation: 'Carbon monoxide is odorless and invisible. Never idle a car in an enclosed garage, and keep fresh air flowing if parked with the engine running.',
+    handbookRef: 'DL-7 Ch. 9: Carbon Monoxide',
+  },
+  {
+    id: 'sf26',
+    category: 'Safe Driving Practices',
+    question: 'When should you use your vehicle\'s horn?',
+    options: [
+      'To express frustration at slow drivers',
+      'To greet friends on the sidewalk',
+      'ONLY as a reasonable warning to alert other drivers, cyclists, or pedestrians of danger',
+      'Every time you enter an intersection',
+    ],
+    correctAnswer: 2,
+    explanation: 'Your horn is a safety device meant to prevent crashes—not to vent anger or startle pedestrians/bicyclists unnecessarily.',
+    handbookRef: 'DL-7 Ch. 9: Safe Driving',
+  },
+  {
+    id: 'sf27',
+    category: 'Safe Driving Practices',
+    question: 'When are paved roads generally the MOST slippery during a rainstorm?',
+    options: [
+      'After 2 hours of heavy rain',
+      'During the first 10 to 15 minutes of rain, when water mixes with oil and grease on the road surface',
+      'Right after the road dries completely',
+      'Only when the temperature is below 32°F',
+    ],
+    correctAnswer: 1,
+    explanation: 'Light rain or the first few minutes of a storm lifts accumulated motor oil onto the pavement, creating an especially slick film.',
+    handbookRef: 'DL-7 Ch. 9: Rain Driving',
+  },
+  {
+    id: 'sf28',
+    category: 'Safe Driving Practices',
+    question: 'Which action best describes defensive driving?',
+    options: [
+      'Always insisting on your right-of-way even if another driver runs a stop sign',
+      'Scanning ahead, anticipating mistakes by other road users, maintaining a safety cushion, and adjusting to avoid collisions',
+      'Driving strictly at 15 mph below the speed limit everywhere',
+      'Keeping your high beams on at all times so others notice you',
+    ],
+    correctAnswer: 1,
+    explanation: 'Defensive driving means expecting the unexpected—never assume another driver will obey a sign or yield, and always leave yourself an escape path.',
+    handbookRef: 'DL-7 Ch. 9: Defensive Driving',
+  },
+
+  // =========================================================================
+  // 6. ALCOHOL & DRUGS (14 questions)
+  // =========================================================================
+  {
+    id: 'ad1',
+    category: 'Alcohol & Drugs',
+    question: 'In Texas, a driver aged 21 or older is legally considered Driving While Intoxicated (DWI) at a Blood Alcohol Concentration (BAC) of:',
+    options: [
+      '0.02% or higher',
+      '0.05% or higher',
+      '0.08% or higher (or any loss of normal mental or physical faculties)',
+      '0.10% or higher',
+    ],
+    correctAnswer: 2,
+    explanation: 'In Texas, 0.08% BAC is per-se legally intoxicated for drivers 21+ (0.04% for commercial drivers), AND you can still be arrested for DWI below 0.08% if impaired.',
+    handbookRef: 'DL-7 Ch. 10: DWI Laws',
+  },
+  {
+    id: 'ad2',
+    category: 'Alcohol & Drugs',
+    question: 'What does Texas\'s Zero Tolerance Law mean for drivers under age 21?',
+    options: [
+      'Minors may drive up to 0.04% BAC',
+      'It is illegal for a minor (under 21) to drive with ANY detectable amount of alcohol in their system (DUI Minor)',
+      'Minors are only penalized if they cause a crash',
+      'Minors may drink at home and drive if they feel sober',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas enforces strict Zero Tolerance: ANY detectable trace of alcohol in a driver under 21 is a criminal offense (Driving Under the Influence of Alcohol by a Minor).',
+    handbookRef: 'DL-7 Ch. 10: Zero Tolerance Law',
+  },
+  {
+    id: 'ad3',
+    category: 'Alcohol & Drugs',
+    question: 'Under Texas\'s Implied Consent Law, what happens if a driver refuses a police officer\'s lawful request to take a breath or blood test?',
+    options: [
+      'Nothing happens unless convicted in court',
+      'Automatic Administrative License Revocation (ALR) suspension of your driver license for at least 180 days (first refusal)',
+      'A $25 warning ticket',
+      'A 7-day suspension only',
+    ],
+    correctAnswer: 1,
+    explanation: 'By driving on Texas roads, you give "implied consent" to BAC testing if arrested for DWI/DUI. Refusing triggers an automatic 180-day license suspension on a first offense.',
+    handbookRef: 'DL-7 Ch. 10: Implied Consent',
+  },
+  {
+    id: 'ad4',
+    category: 'Alcohol & Drugs',
+    question: 'What penalties can a FIRST conviction for Driving Under the Influence by a Minor (DUI Minor — under 21) carry in Texas?',
+    options: [
+      'Only a warning letter mailed to parents',
+      'A fine up to $500, 60-day driver license suspension, 20–40 hours of community service, and a mandatory alcohol awareness class',
+      'No suspension until age 21',
+      'Only a 24-hour curfew',
+    ],
+    correctAnswer: 1,
+    explanation: 'Even a first DUI Minor offense carries up to a $500 fine, 60-day license suspension, 20–40 hours community service, and a mandatory alcohol awareness course.',
+    handbookRef: 'DL-7 Ch. 10: Penalties for Minors',
+  },
+  {
+    id: 'ad5',
+    category: 'Alcohol & Drugs',
+    question: 'What is the ONLY thing that lowers your Blood Alcohol Concentration (BAC) and sobers you up?',
+    options: [
+      'Drinking strong black coffee',
+      'Taking a cold shower and eating a big meal',
+      'Time — your liver breaks down alcohol at a fixed rate (roughly one standard drink per hour)',
+      'Doing vigorous exercise',
+    ],
+    correctAnswer: 2,
+    explanation: 'Coffee, cold showers, and food do NOT remove alcohol from your bloodstream. Only TIME allows your liver to metabolize alcohol.',
+    handbookRef: 'DL-7 Ch. 10: Effects of Alcohol',
+  },
+  {
+    id: 'ad6',
+    category: 'Alcohol & Drugs',
+    question: 'Which standard drink contains roughly the SAME amount of pure alcohol?',
+    options: [
+      'A 12-oz beer contains much less alcohol than a shot of liquor',
+      'A 12-oz regular beer (5%), a 5-oz glass of wine (12%), and a 1.5-oz shot of 80-proof liquor all contain about the same amount of alcohol',
+      'Wine contains twice as much alcohol as liquor',
+      'Beer does not raise your BAC',
+    ],
+    correctAnswer: 1,
+    explanation: 'One 12-oz beer, one 5-oz glass of wine, and one 1.5-oz shot of 80-proof spirits each deliver roughly 0.6 oz of pure alcohol.',
+    handbookRef: 'DL-7 Ch. 10: Effects of Alcohol',
+  },
+  {
+    id: 'ad7',
+    category: 'Alcohol & Drugs',
+    question: 'Which driving ability is typically affected FIRST after drinking alcohol?',
+    options: [
+      'Steering wheel grip strength',
+      'Judgment, decision-making, and reaction time',
+      'Ability to start the engine',
+      'Hearing sirens',
+    ],
+    correctAnswer: 1,
+    explanation: 'Alcohol is a depressant that impairs judgment and self-control FIRST—long before a person feels "drunk"—causing drivers to underestimate risk and overestimate their ability.',
+    handbookRef: 'DL-7 Ch. 10: Effects of Alcohol',
+  },
+  {
+    id: 'ad8',
+    category: 'Alcohol & Drugs',
+    question: 'What does Texas\'s Open Container Law prohibit?',
+    options: [
+      'Carrying unopened groceries in the back seat',
+      'Knowingly possessing an open alcoholic beverage container inside the passenger area of a motor vehicle on a public highway (even if parked or stopped)',
+      'Only the driver drinking — passengers may hold open drinks freely',
+      'Transporting sealed alcohol in a locked trunk',
+    ],
+    correctAnswer: 1,
+    explanation: 'Open alcoholic containers are illegal anywhere in the passenger cabin (glove box counts too!). Sealed or opened bottles must be in a locked trunk or behind the last upright seat.',
+    handbookRef: 'DL-7 Ch. 10: Open Container Law',
+  },
+  {
+    id: 'ad9',
+    category: 'Alcohol & Drugs',
+    question: 'Can you be arrested and convicted of DWI in Texas for driving under the influence of prescription medications or over-the-counter drugs?',
+    options: [
+      'No — DWI only applies to alcohol and illegal street drugs',
+      'Yes — ANY substance (prescription, OTC allergy/cold medicine, marijuana, or illegal drugs) that impairs your normal mental or physical driving faculties is a DWI',
+      'Only if the medication was not prescribed to you',
+      'Only if you are under age 21',
+    ],
+    correctAnswer: 1,
+    explanation: 'Texas DWI law covers alcohol, illegal drugs, AND legal prescription or OTC drugs (like drowsy antihistamines or painkillers) if they impair your ability to drive safely.',
+    handbookRef: 'DL-7 Ch. 10: Drugs & Driving',
+  },
+  {
+    id: 'ad10',
+    category: 'Alcohol & Drugs',
+    question: 'What happens when alcohol is combined with another drug (such as cold medicine, sleep aids, or marijuana)?',
+    options: [
+      'They cancel each other out',
+      'A synergistic effect occurs — the combined impairment is much greater and more dangerous than either substance alone',
+      'Only the stronger substance affects your driving',
+      'Reaction time actually improves',
+    ],
+    correctAnswer: 1,
+    explanation: 'Combining alcohol with prescription, OTC, or recreational drugs multiplies impairment dramatically and unpredictably.',
+    handbookRef: 'DL-7 Ch. 10: Combining Substances',
+  },
+  {
+    id: 'ad11',
+    category: 'Alcohol & Drugs',
+    question: 'What is the legal BAC limit in Texas for a driver operating a Commercial Motor Vehicle (CMV)?',
+    options: [
+      '0.08%',
+      '0.04%',
+      '0.06%',
+      '0.10%',
+    ],
+    correctAnswer: 1,
+    explanation: 'Commercial drivers face a stricter 0.04% BAC limit (half the 0.08% adult Class C limit), while minors under 21 face Zero Tolerance (any detectable amount).',
+    handbookRef: 'DL-7 Ch. 10: BAC Limits',
+  },
+  {
+    id: 'ad12',
+    category: 'Alcohol & Drugs',
+    question: 'In Texas, what happens if a driver is convicted of DWI while carrying a child passenger younger than 15 years old?',
+    options: [
+      'It is treated the same as a standard speeding ticket',
+      'It is elevated to a state jail felony carrying up to 2 years in state jail, up to a $10,000 fine, and license suspension',
+      'Only a $200 additional fine applies',
+      'No extra penalty applies if the child is wearing a seat belt',
+    ],
+    correctAnswer: 1,
+    explanation: 'DWI with a child passenger under 15 is a serious state jail felony in Texas with severe jail, fine, and suspension penalties.',
+    handbookRef: 'DL-7 Ch. 10: Enhanced DWI Penalties',
+  },
+  {
+    id: 'ad13',
+    category: 'Alcohol & Drugs',
+    question: 'What is an Ignition Interlock Device (often ordered by Texas courts after DWI offenses)?',
+    options: [
+      'A GPS speed limiter installed on teen cars',
+      'A breathalyzer connected to the vehicle\'s ignition that prevents the engine from starting if alcohol is detected on the driver\'s breath',
+      'An automatic seat-belt lock',
+      'An anti-theft steering wheel bar',
+    ],
+    correctAnswer: 1,
+    explanation: 'An ignition interlock requires an alcohol-free breath sample to start the vehicle and periodic rolling retests while driving.',
+    handbookRef: 'DL-7 Ch. 10: DWI Penalties',
+  },
+  {
+    id: 'ad14',
+    category: 'Alcohol & Drugs',
+    question: 'What is the safest and most reliable plan to avoid impaired driving?',
+    options: [
+      'Drive slowly on back roads after drinking',
+      'Plan ahead for a sober designated driver, parent pickup, or rideshare — and never ride with an impaired driver',
+      'Chew gum and open the car windows',
+      'Wait 15 minutes after your last drink',
+    ],
+    correctAnswer: 1,
+    explanation: 'Always arrange a sober ride before going out, and never get into a vehicle driven by someone who has been drinking or using impairing substances.',
+    handbookRef: 'DL-7 Ch. 10: Prevention',
+  },
 ];

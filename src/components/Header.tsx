@@ -1,34 +1,118 @@
 import React from 'react';
-import { Car } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  ShieldCheck,
+  Home,
+  ClipboardCheck,
+  Layers,
+  BookOpen,
+  RotateCcw,
+  TrendingUp,
+  LogOut,
+  Car,
+} from 'lucide-react';
+import { supabase } from '../lib/supabase';
+import { useProgressStore } from '../store/progress';
 import './Header.css';
 
 const Header: React.FC = () => {
-    return (
-        <header className="header glass-panel">
-            <div className="header-content">
-                <Link to="/" className="logo-link">
-                    <div className="logo-icon-wrapper">
-                        <Car size={24} className="logo-icon" />
-                    </div>
-                    <h1 className="logo-text">Texas <span className="gradient-text">DMV Prep</span></h1>
-                </Link>
-                <nav className="header-nav flex items-center gap-6 text-sm font-medium">
-                    <Link to="/quiz" className="nav-link">Practice Test</Link>
-                    <Link to="/flashcards" className="nav-link">Flashcards</Link>
-                    <Link to="/study" className="nav-link">Question Bank</Link>
-                    <Link to="/review" className="nav-link">Weak Areas</Link>
-                    <Link to="/history" className="nav-link">History</Link>
-                    <button
-                        onClick={() => { import('../lib/supabase').then(m => m.supabase.auth.signOut()) }}
-                        className="text-gray-400 hover:text-white transition-colors cursor-pointer bg-transparent border-none p-0"
-                    >
-                        Sign Out
-                    </button>
-                </nav>
+  const { pathname } = useLocation();
+  const missedCount = useProgressStore((s) => s.missedQuestions.length);
+
+  const navItems = [
+    { to: '/', label: 'Home', icon: Home },
+    { to: '/quiz', label: 'Exam', icon: ClipboardCheck },
+    { to: '/flashcards', label: 'Signs', icon: Layers },
+    { to: '/review', label: 'Weak Areas', icon: RotateCcw, badge: missedCount },
+    { to: '/study', label: 'Study Bank', icon: BookOpen },
+    { to: '/driving', label: 'Simulator', icon: Car },
+    { to: '/history', label: 'History', icon: TrendingUp },
+  ];
+
+  const mobileTabs = [
+    { to: '/', label: 'Home', icon: Home },
+    { to: '/quiz', label: 'Exam', icon: ClipboardCheck },
+    { to: '/flashcards', label: 'Signs', icon: Layers },
+    { to: '/review', label: 'Review', icon: RotateCcw, badge: missedCount },
+    { to: '/study', label: 'Bank', icon: BookOpen },
+  ];
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+  };
+
+  return (
+    <>
+      <header className="top-header">
+        <div className="top-header-inner">
+          <Link to="/" className="brand-link">
+            <div className="brand-badge">
+              <ShieldCheck size={20} />
             </div>
-        </header>
-    );
+            <div className="brand-copy">
+              <span className="brand-title">
+                Texas <span className="gradient-text">DPS Prep</span>
+              </span>
+              <span className="brand-sub">Class C Permit &amp; License</span>
+            </div>
+          </Link>
+
+          <nav className="desktop-nav" aria-label="Primary">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname === item.to;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className={`nav-pill ${isActive ? 'active' : ''}`}
+                >
+                  <Icon size={16} />
+                  <span>{item.label}</span>
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="nav-badge">{item.badge}</span>
+                  )}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="signout-btn"
+            title="Sign out"
+          >
+            <LogOut size={16} />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="mobile-tab-bar" aria-label="Mobile Navigation">
+        {mobileTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = pathname === tab.to;
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              className={`mobile-tab ${isActive ? 'active' : ''}`}
+            >
+              <div className="mobile-tab-icon-wrap">
+                <Icon size={20} />
+                {tab.badge !== undefined && tab.badge > 0 && (
+                  <span className="mobile-badge">{tab.badge > 99 ? '99+' : tab.badge}</span>
+                )}
+              </div>
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </>
+  );
 };
 
 export default Header;
