@@ -16,6 +16,7 @@ import {
   SlidersHorizontal,
   ShieldCheck,
   MapPin,
+  Users,
 } from 'lucide-react';
 import { CATEGORIES, questions } from '../data/questions';
 import { signs } from '../data/signs';
@@ -27,6 +28,7 @@ const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const {
     history,
+    linkedStudents,
     missedQuestions,
     masteredQuestions,
     masteredSigns,
@@ -47,6 +49,28 @@ const Dashboard: React.FC = () => {
 
   return (
     <div className="dash-page animate-in">
+      {linkedStudents.length > 0 && (
+        <button
+          type="button"
+          className="surface-card parent-banner"
+          onClick={() => navigate('/parent')}
+        >
+          <div className="parent-banner-left">
+            <div className="parent-banner-icon">
+              <Users size={22} />
+            </div>
+            <div>
+              <span className="pill pill-gold">Parent Dashboard Ready</span>
+              <h3>Review {linkedStudents[0].student_name}&apos;s Texas DPS Permit Progress</h3>
+              <p>See live exam scores, readiness gauge, weak topics, and missed questions to quiz together.</p>
+            </div>
+          </div>
+          <span className="btn btn-gold">
+            Open Parent View <ArrowRight size={16} />
+          </span>
+        </button>
+      )}
+
       {/* Hero Readiness Banner */}
       <section className="dash-hero surface-card">
         <div className="dash-hero-copy">

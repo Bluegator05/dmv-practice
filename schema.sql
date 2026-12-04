@@ -63,3 +63,55 @@ CREATE POLICY "Users can delete their own study state"
     ON public.user_study_state FOR DELETE
     TO authenticated
     USING ((select auth.uid()) = user_id);
+
+-- 3. Parent-Student progress review links (read-only access for linked parents)
+CREATE TABLE IF NOT EXISTS public.parent_student_links (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    parent_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    student_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    student_name TEXT NOT NULL DEFAULT 'Student',
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT timezone('utc'::text, now()),
+    UNIQUE (parent_id, student_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_parent_student_links_parent
+    ON public.parent_student_links (parent_id);
+
+CREATE INDEX IF NOT EXISTS idx_parent_student_links_student
+    ON public.parent_student_links (student_id);
+
+ALTER TABLE public.parent_student_links ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, DELETE ON public.parent_student_links TO authenticated;
+
+CREATE POLICY "Parents and students can view their own links"
+    ON public.parent_student_links FOR SELECT
+    TO authenticated
+    USING ((select auth.uid()) = parent_id OR (select auth.uid()) = student_id);
+
+CREATE POLICY "Parents and students can remove their own links"
+    ON public.parent_student_links FOR DELETE
+    TO authenticated
+    USING ((select auth.uid()) = parent_id OR (select auth.uid()) = student_id);
+
+CREATE POLICY "Linked parents can view student progress"
+    ON public.user_progress FOR SELECT
+    TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.parent_student_links l
+            WHERE l.parent_id = (select auth.uid())
+              AND l.student_id = user_progress.user_id
+        )
+    );
+
+CREATE POLICY "Linked parents can view student study state"
+    ON public.user_study_state FOR SELECT
+    TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.parent_student_links l
+            WHERE l.parent_id = (select auth.uid())
+              AND l.student_id = user_study_state.user_id
+        )
+    );

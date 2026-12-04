@@ -9,6 +9,7 @@ import ReviewMode from './pages/ReviewMode';
 import DrivingGame from './pages/DrivingGame';
 import StudyGuide from './pages/StudyGuide';
 import History from './pages/History';
+import ParentDashboard from './pages/ParentDashboard';
 import Login from './pages/Login';
 import { supabase } from './lib/supabase';
 import { useProgressStore } from './store/progress';
@@ -74,6 +75,7 @@ function App() {
           <Route path="/review" element={<ReviewMode />} />
           <Route path="/study" element={<StudyGuide />} />
           <Route path="/history" element={<History />} />
+          <Route path="/parent" element={<ParentDashboard />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

@@ -11,6 +11,13 @@ export interface CategoryStat {
 
 export type CategoryStatsMap = Record<Category, CategoryStat>;
 
+export interface LinkedStudent {
+  id: string;
+  student_id: string;
+  student_name: string;
+  created_at: string;
+}
+
 export interface ProgressRecord {
   id: string;
   type: 'practice_test' | 'simulator';
@@ -65,6 +72,7 @@ interface ProgressState {
   hydrated: boolean;
   syncError: string | null;
   history: ProgressRecord[];
+  linkedStudents: LinkedStudent[];
   missedQuestions: string[];
   masteredQuestions: string[];
   masteredSigns: string[];
@@ -89,6 +97,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   hydrated: false,
   syncError: null,
   history: [],
+  linkedStudents: [],
   missedQuestions: [],
   masteredQuestions: [],
   masteredSigns: [],
@@ -98,7 +107,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
   hydrateForUser: async (userId: string, email?: string | null) => {
     set({ userId, userEmail: email ?? null, syncError: null });
 
-    const [historyRes, studyRes] = await Promise.all([
+    const [historyRes, studyRes, linksRes] = await Promise.all([
       supabase
         .from('user_progress')
         .select('id, type, mode, score, total, passed, weak_categories, category_stats, created_at')
@@ -110,7 +119,15 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
         .select('missed_questions, mastered_questions, mastered_signs, permit_checklist, category_accuracy')
         .eq('user_id', userId)
         .maybeSingle(),
+      supabase
+        .from('parent_student_links')
+        .select('id, student_id, student_name, created_at')
+        .eq('parent_id', userId)
+        .order('created_at', { ascending: true }),
     ]);
+
+    const linkedStudents: LinkedStudent[] =
+      !linksRes.error && linksRes.data ? (linksRes.data as LinkedStudent[]) : [];
 
     const history: ProgressRecord[] = (!historyRes.error && historyRes.data)
       ? historyRes.data.map((r) => ({
@@ -137,6 +154,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
       );
       set({
         history,
+        linkedStudents,
         missedQuestions: missed,
         masteredQuestions: mastered,
         masteredSigns: studyRes.data.mastered_signs || [],
@@ -147,6 +165,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     } else {
       set({
         history,
+        linkedStudents,
         missedQuestions: [],
         masteredQuestions: [],
         masteredSigns: [],
@@ -165,6 +184,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
       hydrated: false,
       syncError: null,
       history: [],
+      linkedStudents: [],
       missedQuestions: [],
       masteredQuestions: [],
       masteredSigns: [],

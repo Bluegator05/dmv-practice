@@ -4,6 +4,53 @@
   gap: 1.5rem;
 }
 
+.parent-banner {
+  width: 100%;
+  padding: 1.15rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  text-align: left;
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(22, 34, 62, 0.9));
+  border-color: rgba(245, 158, 11, 0.38);
+  transition: transform var(--transition), border-color var(--transition);
+}
+
+.parent-banner:hover {
+  transform: translateY(-2px);
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+.parent-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.parent-banner-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.parent-banner h3 {
+  font-size: 1.08rem;
+  margin: 0.3rem 0 0.15rem;
+}
+
+.parent-banner p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
 /* Hero Banner */
 .dash-hero {
   padding: 2rem;

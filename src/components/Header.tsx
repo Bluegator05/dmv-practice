@@ -10,6 +10,7 @@ import {
   TrendingUp,
   LogOut,
   Car,
+  Users,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useProgressStore } from '../store/progress';
@@ -18,9 +19,12 @@ import './Header.css';
 const Header: React.FC = () => {
   const { pathname } = useLocation();
   const missedCount = useProgressStore((s) => s.missedQuestions.length);
+  const linkedStudents = useProgressStore((s) => s.linkedStudents);
+  const isParent = linkedStudents.length > 0;
 
   const navItems = [
     { to: '/', label: 'Home', icon: Home },
+    ...(isParent ? [{ to: '/parent', label: 'Parent', icon: Users }] : []),
     { to: '/quiz', label: 'Exam', icon: ClipboardCheck },
     { to: '/flashcards', label: 'Signs', icon: Layers },
     { to: '/review', label: 'Weak Areas', icon: RotateCcw, badge: missedCount },
@@ -29,13 +33,21 @@ const Header: React.FC = () => {
     { to: '/history', label: 'History', icon: TrendingUp },
   ];
 
-  const mobileTabs = [
-    { to: '/', label: 'Home', icon: Home },
-    { to: '/quiz', label: 'Exam', icon: ClipboardCheck },
-    { to: '/flashcards', label: 'Signs', icon: Layers },
-    { to: '/review', label: 'Review', icon: RotateCcw, badge: missedCount },
-    { to: '/study', label: 'Bank', icon: BookOpen },
-  ];
+  const mobileTabs = isParent
+    ? [
+        { to: '/', label: 'Home', icon: Home },
+        { to: '/parent', label: 'Parent', icon: Users },
+        { to: '/quiz', label: 'Exam', icon: ClipboardCheck },
+        { to: '/flashcards', label: 'Signs', icon: Layers },
+        { to: '/study', label: 'Bank', icon: BookOpen },
+      ]
+    : [
+        { to: '/', label: 'Home', icon: Home },
+        { to: '/quiz', label: 'Exam', icon: ClipboardCheck },
+        { to: '/flashcards', label: 'Signs', icon: Layers },
+        { to: '/review', label: 'Review', icon: RotateCcw, badge: missedCount },
+        { to: '/study', label: 'Bank', icon: BookOpen },
+      ];
 
   const handleSignOut = async () => {
     await supabase.auth.signOut();
