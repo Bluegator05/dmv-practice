@@ -27,6 +27,7 @@ export interface ProgressRecord {
   passed: boolean;
   weak_categories: string[];
   category_stats: Partial<CategoryStatsMap>;
+  duration_seconds: number;
   created_at: string;
 }
 
@@ -64,6 +65,7 @@ interface SaveAttemptInput {
   passed: boolean;
   weakCategories: string[];
   categoryStats: Partial<CategoryStatsMap>;
+  durationSeconds?: number;
 }
 
 interface ProgressState {
@@ -110,7 +112,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
     const [historyRes, studyRes, linksRes] = await Promise.all([
       supabase
         .from('user_progress')
-        .select('id, type, mode, score, total, passed, weak_categories, category_stats, created_at')
+        .select('id, type, mode, score, total, passed, weak_categories, category_stats, duration_seconds, created_at')
         .eq('user_id', userId)
         .order('created_at', { ascending: false })
         .limit(100),
@@ -141,6 +143,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
           category_stats: (r.category_stats && typeof r.category_stats === 'object')
             ? (r.category_stats as Partial<CategoryStatsMap>)
             : {},
+          duration_seconds: Number(r.duration_seconds) || 0,
           created_at: r.created_at,
         }))
       : [];
@@ -312,8 +315,9 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
         passed: input.passed,
         weak_categories: input.weakCategories,
         category_stats: input.categoryStats,
+        duration_seconds: input.durationSeconds ?? 0,
       })
-      .select('id, type, mode, score, total, passed, weak_categories, category_stats, created_at')
+      .select('id, type, mode, score, total, passed, weak_categories, category_stats, duration_seconds, created_at')
       .single();
 
     if (error) {
@@ -332,6 +336,7 @@ export const useProgressStore = create<ProgressState>((set, get) => ({
         passed: data.passed,
         weak_categories: data.weak_categories || [],
         category_stats: (data.category_stats as Partial<CategoryStatsMap>) || {},
+        duration_seconds: Number(data.duration_seconds) || 0,
         created_at: data.created_at,
       };
       set((s) => ({ history: [record, ...s.history], syncError: null }));

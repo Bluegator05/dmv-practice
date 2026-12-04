@@ -104,6 +104,114 @@
   padding: 0.12rem 0.5rem;
 }
 
+/* Active Study Time Card */
+.parent-time-card {
+  padding: 1.5rem;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.parent-time-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.time-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.time-metric {
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 26, 0.54);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.time-metric span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.time-metric strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.time-metric small {
+  font-size: 0.72rem;
+  color: #93c5fd;
+}
+
+.parent-time-chart {
+  padding: 1rem 1rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: rgba(9, 14, 26, 0.48);
+  border: 1px solid var(--border-subtle);
+}
+
+.time-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.time-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.time-bar-val {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-bar-track {
+  width: 100%;
+  max-width: 34px;
+  height: 112px;
+  border-radius: 7px;
+  background: rgba(148, 163, 184, 0.1);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.time-bar-fill {
+  width: 100%;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+  transition: height 320ms ease;
+}
+
+.time-bar-fill.today {
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+}
+
+.time-bar-day {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.time-bar-day.today {
+  color: #fcd34d;
+  font-weight: 700;
+}
+
 /* Score Trend Bar Chart */
 .trend-chart-wrap {
   position: relative;
@@ -365,7 +473,8 @@
 
 @media (max-width: 900px) {
   .parent-two-col,
-  .parent-missed-grid {
+  .parent-missed-grid,
+  .parent-time-card {
     grid-template-columns: 1fr;
   }
 }
@@ -374,5 +483,8 @@
   .parent-hero {
     grid-template-columns: 1fr;
     padding: 1.35rem;
+  }
+  .time-metrics-row {
+    grid-template-columns: 1fr;
   }
 }

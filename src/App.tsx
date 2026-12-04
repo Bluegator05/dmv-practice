@@ -12,6 +12,7 @@ import History from './pages/History';
 import ParentDashboard from './pages/ParentDashboard';
 import Login from './pages/Login';
 import { supabase } from './lib/supabase';
+import { useActiveStudyTimer } from './lib/useActiveStudyTimer';
 import { useProgressStore } from './store/progress';
 import './App.css';
 
@@ -20,6 +21,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const hydrateForUser = useProgressStore((s) => s.hydrateForUser);
   const resetOnSignOut = useProgressStore((s) => s.resetOnSignOut);
+
+  useActiveStudyTimer(session?.user?.id ?? null);
 
   useEffect(() => {
     let mounted = true;

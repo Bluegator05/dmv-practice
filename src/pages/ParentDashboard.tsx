@@ -16,8 +16,10 @@ import {
   TrendingUp,
   Eye,
   EyeOff,
+  Timer,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { getLocalDateKey } from '../lib/useActiveStudyTimer';
 import { CATEGORIES, questions, type Category } from '../data/questions';
 import { signs, getSignById } from '../data/signs';
 import { TEXAS_PERMIT_CHECKLIST } from '../data/texasPermitInfo';
@@ -31,6 +33,12 @@ import {
 } from '../store/progress';
 import './ParentDashboard.css';
 
+interface StudySessionDay {
+  study_date: string;
+  active_seconds: number;
+  updated_at: string;
+}
+
 interface StudentSnapshot {
   history: ProgressRecord[];
   missedQuestions: string[];
@@ -38,8 +46,28 @@ interface StudentSnapshot {
   masteredSigns: string[];
   permitChecklist: Record<string, boolean>;
   categoryAccuracy: CategoryStatsMap;
+  studySessions: StudySessionDay[];
   lastUpdated: string | null;
 }
+
+const formatDuration = (totalSeconds: number): string => {
+  if (!totalSeconds || totalSeconds < 60) {
+    return totalSeconds > 0 ? `${totalSeconds}s` : '0m';
+  }
+  const hrs = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  if (hrs > 0) {
+    return mins > 0 ? `${hrs}h ${mins}m` : `${hrs}h`;
+  }
+  return `${mins}m`;
+};
+
+const formatCompactDuration = (totalSeconds: number): string => {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  if (m === 0) return `${s}s`;
+  return `${m}m ${s.toString().padStart(2, '0')}s`;
+};
 
 const VALID_QUESTION_IDS = new Set(questions.map((q) => q.id));
 
@@ -110,10 +138,10 @@ const ParentDashboard: React.FC = () => {
     setError(null);
 
     try {
-      const [historyRes, studyRes] = await Promise.all([
+      const [historyRes, studyRes, sessionsRes] = await Promise.all([
         supabase
           .from('user_progress')
-          .select('id, type, mode, score, total, passed, weak_categories, category_stats, created_at')
+          .select('id, type, mode, score, total, passed, weak_categories, category_stats, duration_seconds, created_at')
           .eq('user_id', studentId)
           .order('created_at', { ascending: false })
           .limit(100),
@@ -122,10 +150,17 @@ const ParentDashboard: React.FC = () => {
           .select('missed_questions, mastered_questions, mastered_signs, permit_checklist, category_accuracy, updated_at')
           .eq('user_id', studentId)
           .maybeSingle(),
+        supabase
+          .from('user_study_sessions')
+          .select('study_date, active_seconds, updated_at')
+          .eq('user_id', studentId)
+          .order('study_date', { ascending: false })
+          .limit(90),
       ]);
 
       if (historyRes.error) throw historyRes.error;
       if (studyRes.error) throw studyRes.error;
+      if (sessionsRes.error) throw sessionsRes.error;
 
       const history: ProgressRecord[] = (historyRes.data || []).map((r) => ({
         id: r.id,
@@ -139,7 +174,14 @@ const ParentDashboard: React.FC = () => {
           r.category_stats && typeof r.category_stats === 'object'
             ? (r.category_stats as Partial<CategoryStatsMap>)
             : {},
+        duration_seconds: Number(r.duration_seconds) || 0,
         created_at: r.created_at,
+      }));
+
+      const studySessions: StudySessionDay[] = (sessionsRes.data || []).map((s) => ({
+        study_date: s.study_date,
+        active_seconds: Number(s.active_seconds) || 0,
+        updated_at: s.updated_at,
       }));
 
       const missedQuestions = (studyRes.data?.missed_questions || []).filter((id: string) =>
@@ -149,12 +191,13 @@ const ParentDashboard: React.FC = () => {
         VALID_QUESTION_IDS.has(id)
       );
 
-      const latestProgressTime = history[0]?.created_at || null;
-      const studyTime = studyRes.data?.updated_at || null;
-      let lastUpdated = latestProgressTime;
-      if (studyTime && (!lastUpdated || new Date(studyTime) > new Date(lastUpdated))) {
-        lastUpdated = studyTime;
-      }
+      const candidateTimes = [
+        history[0]?.created_at,
+        studyRes.data?.updated_at,
+        studySessions[0]?.updated_at,
+      ].filter(Boolean) as string[];
+      candidateTimes.sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+      const lastUpdated = candidateTimes[0] || null;
 
       setSnapshot({
         history,
@@ -163,6 +206,7 @@ const ParentDashboard: React.FC = () => {
         masteredSigns: studyRes.data?.mastered_signs || [],
         permitChecklist: (studyRes.data?.permit_checklist as Record<string, boolean>) || {},
         categoryAccuracy: parseCategoryAccuracy(studyRes.data?.category_accuracy),
+        studySessions,
         lastUpdated,
       });
     } catch (err: unknown) {
@@ -213,8 +257,28 @@ const ParentDashboard: React.FC = () => {
     masteredSigns: [],
     permitChecklist: {},
     categoryAccuracy: createEmptyCategoryStats(),
+    studySessions: [],
     lastUpdated: null,
   };
+
+  // Compute Active Study Time metrics (Today, Last 7 Days, All-Time + 7-day chart)
+  const sessionMap = new Map(data.studySessions.map((s) => [s.study_date, s.active_seconds]));
+  const todayKey = getLocalDateKey();
+  const todaySeconds = sessionMap.get(todayKey) || 0;
+
+  const last7Days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const key = getLocalDateKey(d);
+    const secs = sessionMap.get(key) || 0;
+    const weekday = d.toLocaleDateString(undefined, { weekday: 'short' });
+    return { key, weekday, seconds: secs, minutes: Math.round(secs / 60), isToday: key === todayKey };
+  });
+
+  const last7Seconds = last7Days.reduce((sum, d) => sum + d.seconds, 0);
+  const activeDaysLast7 = last7Days.filter((d) => d.seconds >= 60).length;
+  const totalStudySeconds = data.studySessions.reduce((sum, s) => sum + s.active_seconds, 0);
+  const maxDaySeconds = Math.max(600, ...last7Days.map((d) => d.seconds)); // at least 10m scale
 
   const readiness = computePermitReadiness(
     data.history,
@@ -379,6 +443,64 @@ const ParentDashboard: React.FC = () => {
             <strong className="stat-num">
               {missedObjects.length} <small>questions</small>
             </strong>
+          </div>
+        </div>
+      </section>
+
+      {/* Active Study Time Panel */}
+      <section className="surface-card parent-time-card">
+        <div className="parent-time-left">
+          <div className="panel-head">
+            <div>
+              <h2>
+                <Timer size={19} className="inline-icon" /> Active App Study Time
+              </h2>
+              <p className="panel-sub">
+                Counts only active interaction—automatically pauses when her phone locks, switches apps, or sits idle.
+              </p>
+            </div>
+          </div>
+
+          <div className="time-metrics-row">
+            <div className="time-metric">
+              <span>Today</span>
+              <strong>{formatDuration(todaySeconds)}</strong>
+            </div>
+            <div className="time-metric">
+              <span>Last 7 Days</span>
+              <strong>{formatDuration(last7Seconds)}</strong>
+              <small>{activeDaysLast7}/7 active days</small>
+            </div>
+            <div className="time-metric">
+              <span>All-Time Total</span>
+              <strong>{formatDuration(totalStudySeconds)}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div className="parent-time-chart">
+          <div className="time-bars">
+            {last7Days.map((day) => {
+              const heightPct = day.seconds > 0 ? Math.max(10, Math.round((day.seconds / maxDaySeconds) * 100)) : 0;
+              return (
+                <div key={day.key} className="time-bar-col" title={`${day.key}: ${formatDuration(day.seconds)}`}>
+                  <span className="time-bar-val">
+                    {day.seconds > 0 ? formatDuration(day.seconds) : '—'}
+                  </span>
+                  <div className="time-bar-track">
+                    {day.seconds > 0 && (
+                      <div
+                        className={`time-bar-fill ${day.isToday ? 'today' : ''}`}
+                        style={{ height: `${heightPct}%` }}
+                      />
+                    )}
+                  </div>
+                  <span className={`time-bar-day ${day.isToday ? 'today' : ''}`}>
+                    {day.isToday ? 'Today' : day.weekday}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -570,6 +692,7 @@ const ParentDashboard: React.FC = () => {
                         <strong>{modeLabel(rec.mode, rec.type)}</strong>
                         <span className="parent-log-time">
                           {dt.toLocaleDateString()} · {dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {rec.duration_seconds > 0 && ` · ${formatCompactDuration(rec.duration_seconds)}`}
                         </span>
                       </div>
                       {rec.weak_categories.length > 0 && (

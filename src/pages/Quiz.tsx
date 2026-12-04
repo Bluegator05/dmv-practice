@@ -233,6 +233,7 @@ const Quiz: React.FC = () => {
         passed,
         weakCategories: Array.from(weakSet),
         categoryStats: catStats,
+        durationSeconds: elapsedSeconds,
       });
 
       if (!res.ok) {

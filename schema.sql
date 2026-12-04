@@ -115,3 +115,49 @@ CREATE POLICY "Linked parents can view student study state"
               AND l.student_id = user_study_state.user_id
         )
     );
+
+-- 4. Daily active study time tracking (pauses when idle or backgrounded)
+CREATE TABLE IF NOT EXISTS public.user_study_sessions (
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    study_date DATE NOT NULL,
+    active_seconds INTEGER NOT NULL DEFAULT 0 CHECK (active_seconds >= 0),
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT timezone('utc'::text, now()),
+    PRIMARY KEY (user_id, study_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_user_study_sessions_user_date
+    ON public.user_study_sessions (user_id, study_date DESC);
+
+ALTER TABLE public.user_study_sessions ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT, INSERT, UPDATE ON public.user_study_sessions TO authenticated;
+
+CREATE POLICY "Users can view their own study sessions"
+    ON public.user_study_sessions FOR SELECT
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can insert their own study sessions"
+    ON public.user_study_sessions FOR INSERT
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Users can update their own study sessions"
+    ON public.user_study_sessions FOR UPDATE
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
+
+CREATE POLICY "Linked parents can view student study sessions"
+    ON public.user_study_sessions FOR SELECT
+    TO authenticated
+    USING (
+        EXISTS (
+            SELECT 1 FROM public.parent_student_links l
+            WHERE l.parent_id = (select auth.uid())
+              AND l.student_id = user_study_sessions.user_id
+        )
+    );
+
+ALTER TABLE public.user_progress
+    ADD COLUMN IF NOT EXISTS duration_seconds INTEGER NOT NULL DEFAULT 0;
