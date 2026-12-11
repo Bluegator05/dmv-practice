@@ -404,7 +404,7 @@ export const computePermitReadiness = (
   // 50% recent exam performance, 30% passing streak (up to 3), 20% question bank coverage
   const examFactor = Math.min(100, recentAvgPercent) * 0.5;
   const streakFactor = Math.min(3, passingStreak) / 3 * 30;
-  const coverageFactor = Math.min(1, masteredQuestionsCount / 90) * 20;
+  const coverageFactor = Math.min(1, masteredQuestionsCount / 120) * 20;
   const readinessPercent = Math.round(examFactor + streakFactor + coverageFactor);
 
   const isPermitReady =

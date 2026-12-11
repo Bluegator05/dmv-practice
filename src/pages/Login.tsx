@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ShieldCheck, CheckCircle2, Sparkles, BookOpen, Layers, Award } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { questions } from '../data/questions';
+import { signs } from '../data/signs';
 import './Login.css';
 
 const Login: React.FC = () => {
@@ -65,14 +67,14 @@ const Login: React.FC = () => {
             <div className="highlight-item">
               <div className="highlight-icon blue"><BookOpen size={18} /></div>
               <div>
-                <strong>150 Texas DPS Questions</strong>
+                <strong>{questions.length} Texas DPS Questions</strong>
                 <span>Including Teen GDL, Move Over/Slow Down, parking distances &amp; 30/60/25 insurance</span>
               </div>
             </div>
             <div className="highlight-item">
               <div className="highlight-icon gold"><Layers size={18} /></div>
               <div>
-                <strong>36 Visual Road Sign Cards &amp; Quizzes</strong>
+                <strong>{signs.length} Visual Road Sign Cards &amp; Quizzes</strong>
                 <span>Interactive MUTCD signs with shape/color memory tips inside exams &amp; flashcards</span>
               </div>
             </div>

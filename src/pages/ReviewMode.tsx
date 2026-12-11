@@ -14,13 +14,32 @@ import { getSignById } from '../data/signs';
 import { useProgressStore } from '../store/progress';
 import './ReviewMode.css';
 
+const shuffle = <T,>(array: T[]): T[] => {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+
+const shuffleOptions = (q: Question): Question => {
+  const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctAnswer }));
+  const shuffled = shuffle(indexed);
+  return {
+    ...q,
+    options: shuffled.map((o) => o.text) as [string, string, string, string],
+    correctAnswer: shuffled.findIndex((o) => o.isCorrect),
+  };
+};
+
 const ReviewMode: React.FC = () => {
   const navigate = useNavigate();
   const { missedQuestions, recordAnswer } = useProgressStore();
 
-  // Snapshot the drill queue on entry so clearing a question doesn't jump indices mid-card
+  // Snapshot and shuffle the drill queue + A/B/C/D options on entry
   const [queue, setQueue] = useState<Question[]>(() =>
-    questions.filter((q) => missedQuestions.includes(q.id))
+    shuffle(questions.filter((q) => missedQuestions.includes(q.id))).map(shuffleOptions)
   );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -82,7 +101,9 @@ const ReviewMode: React.FC = () => {
                 type="button"
                 className="btn btn-gold btn-lg"
                 onClick={() => {
-                  const nextQueue = questions.filter((q) => missedQuestions.includes(q.id));
+                  const nextQueue = shuffle(
+                    questions.filter((q) => missedQuestions.includes(q.id))
+                  ).map(shuffleOptions);
                   setQueue(nextQueue);
                   setCurrentIndex(0);
                   setSelectedAnswer(null);

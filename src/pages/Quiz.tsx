@@ -39,14 +39,41 @@ const shuffle = <T,>(array: T[]): T[] => {
   return arr;
 };
 
-const buildOfficialExam = (): Question[] => {
+/**
+ * Randomly shuffles a question's 4 options (A/B/C/D) and remaps correctAnswer
+ * so answer positions cannot be memorized across repeated practice tests.
+ */
+const shuffleQuestionOptions = (q: Question): Question => {
+  const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctAnswer }));
+  const shuffled = shuffle(indexed);
+  return {
+    ...q,
+    options: shuffled.map((o) => o.text) as [string, string, string, string],
+    correctAnswer: shuffled.findIndex((o) => o.isCorrect),
+  };
+};
+
+/**
+ * Builds a weighted 30-question Texas DPS exam that prioritizes missed & unseen questions
+ * before recycling already-mastered questions, with shuffled A/B/C/D options.
+ */
+const buildOfficialExam = (missedIds: string[], masteredIds: string[]): Question[] => {
+  const missedSet = new Set(missedIds);
+  const masteredSet = new Set(masteredIds);
   const picked: Question[] = [];
+
   for (const cat of CATEGORIES) {
-    const pool = shuffle(questions.filter((q) => q.category === cat));
+    const catPool = questions.filter((q) => q.category === cat);
+    const missed = shuffle(catPool.filter((q) => missedSet.has(q.id)));
+    const unseen = shuffle(catPool.filter((q) => !missedSet.has(q.id) && !masteredSet.has(q.id)));
+    const mastered = shuffle(catPool.filter((q) => !missedSet.has(q.id) && masteredSet.has(q.id)));
+
+    const prioritized = [...missed, ...unseen, ...mastered];
     const count = EXAM_BLUEPRINT[cat];
-    picked.push(...pool.slice(0, count));
+    picked.push(...prioritized.slice(0, count));
   }
-  return shuffle(picked);
+
+  return shuffle(picked).map(shuffleQuestionOptions);
 };
 
 interface AnswerEntry {
@@ -61,7 +88,11 @@ const formatTime = (sec: number) => {
   return `${m}:${s.toString().padStart(2, '0')}`;
 };
 
-const getInitialQuizState = (searchParams: URLSearchParams) => {
+const getInitialQuizState = (
+  searchParams: URLSearchParams,
+  missedIds: string[],
+  masteredIds: string[]
+) => {
   const modeParam = searchParams.get('mode');
   const catParam = searchParams.get('category') as Category | null;
 
@@ -71,17 +102,21 @@ const getInitialQuizState = (searchParams: URLSearchParams) => {
       mode: 'exam' as AttemptMode,
       selectedCategory: 'ALL' as Category | 'ALL' | 'SIGNS_ONLY',
       title: 'Official Texas DPS Permit Exam (30 Qs)',
-      pool: buildOfficialExam(),
+      instantFeedback: false, // Default official exam to Real DPS Kiosk Mode
+      pool: buildOfficialExam(missedIds, masteredIds),
     };
   }
 
   if (modeParam === 'topic' && catParam && CATEGORIES.includes(catParam)) {
-    const catPool = shuffle(questions.filter((q) => q.category === catParam)).slice(0, 15);
+    const catPool = shuffle(questions.filter((q) => q.category === catParam))
+      .slice(0, 15)
+      .map(shuffleQuestionOptions);
     return {
       phase: 'active' as const,
       mode: 'topic_drill' as AttemptMode,
       selectedCategory: catParam as Category | 'ALL' | 'SIGNS_ONLY',
       title: `${catParam} Drill`,
+      instantFeedback: true,
       pool: catPool,
     };
   }
@@ -91,6 +126,7 @@ const getInitialQuizState = (searchParams: URLSearchParams) => {
     mode: 'exam' as AttemptMode,
     selectedCategory: 'ALL' as Category | 'ALL' | 'SIGNS_ONLY',
     title: 'Official Texas DPS Permit Exam',
+    instantFeedback: false,
     pool: [] as Question[],
   };
 };
@@ -98,14 +134,16 @@ const getInitialQuizState = (searchParams: URLSearchParams) => {
 const Quiz: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { recordAnswer, saveTestAttempt } = useProgressStore();
+  const { recordAnswer, saveTestAttempt, missedQuestions, masteredQuestions } = useProgressStore();
 
-  const [initial] = useState(() => getInitialQuizState(searchParams));
+  const [initial] = useState(() =>
+    getInitialQuizState(searchParams, missedQuestions, masteredQuestions)
+  );
 
   // Setup state
   const [phase, setPhase] = useState<'setup' | 'active' | 'results'>(initial.phase);
   const [activeMode, setActiveMode] = useState<AttemptMode>(initial.mode);
-  const [instantFeedback, setInstantFeedback] = useState(true);
+  const [instantFeedback, setInstantFeedback] = useState(initial.instantFeedback);
   const [selectedCategory, setSelectedCategory] = useState<Category | 'ALL' | 'SIGNS_ONLY'>(
     initial.selectedCategory
   );
@@ -129,22 +167,35 @@ const Quiz: React.FC = () => {
         withFeedback?: boolean;
       }
     ) => {
+      const storeState = useProgressStore.getState();
+      const missedSet = new Set(storeState.missedQuestions);
+      const masteredSet = new Set(storeState.masteredQuestions);
+      const prioritize = (list: Question[]) => [
+        ...shuffle(list.filter((q) => missedSet.has(q.id))),
+        ...shuffle(list.filter((q) => !missedSet.has(q.id) && !masteredSet.has(q.id))),
+        ...shuffle(list.filter((q) => !missedSet.has(q.id) && masteredSet.has(q.id))),
+      ];
+
       let pool: Question[] = [];
       let title = 'Official Texas DPS Permit Exam';
 
       if (mode === 'exam') {
-        pool = buildOfficialExam();
+        pool = buildOfficialExam(storeState.missedQuestions, storeState.masteredQuestions);
         title = 'Official Texas DPS Permit Exam (30 Qs)';
       } else if (opts?.category === 'SIGNS_ONLY') {
-        pool = shuffle(questions.filter((q) => !!q.signId));
-        title = 'Visual Road Signs Drill';
+        pool = shuffle(prioritize(questions.filter((q) => !!q.signId)).slice(0, 20)).map(
+          shuffleQuestionOptions
+        );
+        title = 'Visual Road Signs Drill (20 Qs)';
       } else if (opts?.category && opts.category !== 'ALL') {
-        const catPool = shuffle(questions.filter((q) => q.category === opts.category));
-        pool = opts.length ? catPool.slice(0, opts.length) : catPool;
+        const catPool = prioritize(questions.filter((q) => q.category === opts.category));
+        pool = shuffle(opts.length ? catPool.slice(0, opts.length) : catPool).map(
+          shuffleQuestionOptions
+        );
         title = `${opts.category} Drill`;
       } else {
         const len = opts?.length ?? 15;
-        pool = shuffle(questions).slice(0, len);
+        pool = shuffle(prioritize(questions).slice(0, len)).map(shuffleQuestionOptions);
         title = `Texas DL-7 Practice (${pool.length} Qs)`;
       }
 
@@ -275,24 +326,24 @@ const Quiz: React.FC = () => {
             <div className="feedback-toggle">
               <button
                 type="button"
+                className={`toggle-opt ${!instantFeedback ? 'active' : ''}`}
+                onClick={() => setInstantFeedback(false)}
+              >
+                <EyeOff size={16} />
+                <div>
+                  <strong>Real DPS Kiosk Mode (Recommended)</strong>
+                  <span>No hints until final grade — just like DPS</span>
+                </div>
+              </button>
+              <button
+                type="button"
                 className={`toggle-opt ${instantFeedback ? 'active' : ''}`}
                 onClick={() => setInstantFeedback(true)}
               >
                 <Eye size={16} />
                 <div>
                   <strong>Coach Mode</strong>
-                  <span>See explanation after each question</span>
-                </div>
-              </button>
-              <button
-                type="button"
-                className={`toggle-opt ${!instantFeedback ? 'active' : ''}`}
-                onClick={() => setInstantFeedback(false)}
-              >
-                <EyeOff size={16} />
-                <div>
-                  <strong>Real DPS Kiosk Mode</strong>
-                  <span>No hints until final grade at end</span>
+                  <span>See explanation immediately after each question</span>
                 </div>
               </button>
             </div>
@@ -378,7 +429,7 @@ const Quiz: React.FC = () => {
                 }
               >
                 <Layers size={16} />
-                Quick Visual Road Signs Quiz (18 Qs)
+                Visual Road Signs Quiz (20 of {questions.filter((q) => !!q.signId).length} Signs)
               </button>
             </div>
           </div>
